@@ -1,117 +1,1822 @@
----
-layout: default
----
+<!doctype html>
+<html lang="en" data-photo-base="/assets/hero/desktop/" data-photo-base-mobile="/assets/hero/mobile/" data-logo-base="/assets/logos/" data-work-base="/assets/work/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Favish Site</title>
+<meta name="description" content="Favish.com prototype: the v2 hero plus Work, Studio and Contact pages on the same measured grid, with case studies for seven long-term clients.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Jost:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #0a0a0b;
+    --bone: #f2f0ea;
+    --bone-dim: rgba(242, 240, 234, 0.66);
+    --bone-faint: rgba(242, 240, 234, 0.38);
+    --rule: rgba(242, 240, 234, 0.2);
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --cell: 64px;
+  }
+  html, body { height: 100%; }
+  :root { padding: 0 !important; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; cursor: crosshair; }
 
-<div>
-  <div class="container py-2 py-md-4">
-    <div class="row py-4 py-md-8 ta-c ta-md-l">
-      <div class="col-12 col-md-12 py-4 py-md-8">
-        <img loading="lazy" src="/assets/images/splash-1.svg" class="splash-1"/>
-        <img loading="lazy" src="/assets/images/splash-2.svg" class="splash-2"/>
-        <h1 class="fz-2 fz-md-5 fw-black mb-2 mb-md-4 p-r">
-          Let's build a memorable digital experience.
-          <img loading="lazy" src="/assets/images/splash-3.svg" class="splash-3"/>
-        </h1>
-        <a class="ff-custom bc-brand bs-n br-3 px-2 py-1 bs cp d-ib fw-b td-n c-black" href="/contact">Get started</a>
-      </div>
-    </div>
+  .hero { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: pan-y; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bg { z-index: 0; }
+  #field { z-index: 1; opacity: .7; transition: opacity .8s ease; }
+  .inner #field { opacity: .38; }
+  #grain { z-index: 6; mix-blend-mode: overlay; opacity: .26; pointer-events: none; }
+
+  .word { position: absolute; z-index: 2; overflow: visible; pointer-events: none; }
+  .word use { fill: #fff; fill-opacity: .22; }
+
+  .mark { position: absolute; z-index: 9; opacity: 0; transition: opacity 1.4s ease, width .6s var(--ease-out), height .6s var(--ease-out), left .6s var(--ease-out); display: block; }
+  .mark:focus-visible { outline: 1px solid var(--bone); outline-offset: 4px; }
+  .mark path { fill: #fff; fill-opacity: .78; }
+
+  .chrome { position: absolute; z-index: 5; transition: opacity .8s ease; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-dim); opacity: 0; transition: opacity 1.2s ease; }
+  .loaded .chrome, .loaded .mark { opacity: 1; }
+
+  .nav { z-index: 8; display: flex; align-items: center; height: var(--cell); }
+  .nav a { color: inherit; text-decoration: none; position: absolute; top: 50%; transform: translateY(-50%); padding: 4px 0; border-bottom: 1px solid transparent; transition: color .3s, border-color .3s; white-space: nowrap; }
+  .nav a[aria-current="page"] { color: var(--bone); border-color: var(--bone-dim); }
+  .nav a:hover, .nav a:focus-visible { color: var(--bone); border-color: var(--bone-faint); outline: none; }
+
+  /* support line: each word pinned to its own grid column, like a poster credit row */
+  .support { height: 1px; }
+  .support a { position: absolute; top: 0; transform: translateY(-50%); white-space: nowrap; text-decoration: none; text-transform: uppercase; transition: color .3s; }
+  .support a:hover, .support a:focus-visible { color: var(--bone); outline: none; }
+  .support i { font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--bone-faint); margin-right: 10px; }
+  .support a, .support span {  font-family: var(--sans); font-weight: 500; font-size: 11.5px; letter-spacing: .16em; color: var(--bone-dim); }
+
+  .pitch { display: grid; gap: 14px; align-content: end; text-transform: none; letter-spacing: 0; }
+  .scene { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); font-variant-numeric: tabular-nums; }
+  .scene .bar { flex: 0 0 72px; height: 1px; background: var(--rule); position: relative; overflow: hidden; }
+  .scene .bar i { position: absolute; inset: 0; background: var(--bone-dim); transform-origin: left; transform: scaleX(0); }
+  .pitch p { margin: 0; font-family: var(--sans); font-size: clamp(14px, 1vw + 4px, 17px); line-height: 1.45; color: var(--bone-dim); text-wrap: balance; max-width: 36ch; }
+  .pitch p b { font-weight: 500; color: var(--bone); }
+  .cta { justify-self: start; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--bone); text-decoration: none; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--bone-faint); transition: gap .4s var(--ease-out), border-color .3s; }
+  .cta:hover, .cta:focus-visible { gap: 18px; border-color: var(--bone); outline: none; }
+
+  /* ================= Inner pages ================= */
+  .pages { position: absolute; inset: 0; z-index: 4; overflow-y: auto; overflow-x: hidden; opacity: 0; pointer-events: none; transition: opacity .6s ease; scrollbar-width: thin; scrollbar-color: rgba(242,240,234,.25) transparent; }
+  .inner .pages { opacity: 1; pointer-events: auto; }
+  .inner #fav, .inner #ish, .inner #support, .inner #pitch { opacity: 0 !important; pointer-events: none; }
+  .hero #fav, .hero #ish { transition: opacity .6s ease; }
+  .inner { cursor: default; }
+
+  .page { display: none; padding-block: calc(var(--gy) + var(--cell) * 1.6) calc(var(--cell) * 1.5); padding-left: var(--gx); width: calc(var(--cols) * var(--cell)); box-sizing: content-box; }
+  .page.on { display: block; animation: pageIn .7s var(--ease-out) both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .g { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-items: start; }
+  .sec { margin-top: calc(var(--cell) * 1.5); }
+  .sec-label { grid-column: 1 / -1; font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px dotted var(--rule); display: flex; justify-content: space-between; gap: 16px; }
+
+  /* Display type: the wordmark's geometric voice, arriving as a smear */
+  .display { font-family: "Jost", "Futura", "Century Gothic", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; line-height: .9; font-size: clamp(56px, calc(var(--cell) * 2.1), 220px); margin: 0; color: #fff; text-shadow: 10px 0 3px rgba(255,255,255,.14), 22px 0 7px rgba(255,255,255,.08), 40px 0 14px rgba(255,255,255,.04); text-wrap: balance; }
+  .page.on .display { animation: smearIn 1.1s var(--ease-out) both; }
+  @keyframes smearIn { from { filter: blur(10px); transform: scaleX(1.18) translateX(-4%); transform-origin: left; opacity: 0; text-shadow: 80px 0 20px rgba(255,255,255,.25), 160px 0 40px rgba(255,255,255,.12); } to { filter: blur(0); transform: none; opacity: 1; } }
+  .display:focus { outline: none; }
+  .status[hidden] { display: none; }
+  .inner .nav { background: linear-gradient(180deg, rgba(10,10,11,.96) 55%, rgba(10,10,11,0)); }
+  .display.md { font-size: clamp(40px, calc(var(--cell) * 1.3), 140px); }
+
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 26px; }
+  .eyebrow a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+  .eyebrow a:hover, .eyebrow a:focus-visible { color: var(--bone); border-color: var(--bone-faint); outline: none; }
+  .lede { font-family: var(--sans); font-weight: 400; font-size: clamp(19px, 1.1vw + 10px, 30px); line-height: 1.32; color: var(--bone); margin: 0; text-wrap: pretty; max-width: 34ch; }
+  .lede b { font-weight: 600; }
+  .body { font-family: var(--sans); font-size: 16px; line-height: 1.6; color: var(--bone-dim); margin: 0; text-wrap: pretty; max-width: 60ch; }
+  .body b { color: var(--bone); font-weight: 500; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-faint); }
+
+  /* Work index */
+  .filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+  .chip { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-dim); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px; cursor: pointer; transition: color .25s, border-color .25s, background .25s; }
+  .chip:hover { color: var(--bone); border-color: var(--bone-faint); }
+  .chip[aria-pressed="true"] { color: var(--ink); background: var(--bone); border-color: var(--bone); }
+  .chip:focus-visible { outline: 1px solid var(--bone); outline-offset: 3px; }
+
+  .rows { grid-column: 1 / -1; }
+  .row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-items: baseline; padding: 22px 0 20px; border-bottom: 1px dotted var(--rule); color: var(--bone); text-decoration: none; transition: opacity .35s, background .35s; position: relative; }
+  .row:hover, .row:focus-visible { background: linear-gradient(90deg, rgba(242,240,234,.05), transparent 70%); outline: none; }
+  .row.dim { opacity: .18; }
+  .row .n { grid-column: span 2; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--bone-faint); }
+  .row .client { grid-column: span 8; font-family: "Jost", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(26px, calc(var(--cell) * .62), 64px); line-height: 1; transition: text-shadow .5s var(--ease-out), letter-spacing .5s var(--ease-out); }
+  .row:hover .client, .row:focus-visible .client { text-shadow: 14px 0 4px rgba(255,255,255,.2), 30px 0 10px rgba(255,255,255,.1), 56px 0 18px rgba(255,255,255,.05); letter-spacing: .06em; }
+  .row .sector { grid-column: span 6; font-size: 14px; color: var(--bone-dim); }
+  .row .caps { grid-column: span 6; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone-faint); line-height: 1.7; }
+  .row .since { grid-column: span 2; font-family: var(--mono); font-size: 11px; color: var(--bone-dim); text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Case study */
+  .tagline { grid-column: 1 / span 16; margin-top: 34px; }
+  .case-lede { grid-column: 1 / span 14; margin-top: 18px; }
+  .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); row-gap: 28px; }
+  .stat { grid-column: span 6; padding-right: 20px; }
+  .stat .v { font-family: "Jost", var(--sans); font-weight: 500; font-size: clamp(38px, calc(var(--cell) * .9), 92px); line-height: 1; color: #fff; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .stat .l { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--bone-dim); max-width: 26ch; }
+  .source { grid-column: 1 / -1; margin-top: 18px; }
+
+  .block { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding: 26px 0; border-bottom: 1px dotted var(--rule); }
+  .block .bn { grid-column: span 2; font-family: var(--mono); font-size: 11px; color: var(--bone-faint); padding-top: 6px; }
+  .block h3 { grid-column: span 6; margin: 0; font-family: var(--sans); font-weight: 500; font-size: 21px; line-height: 1.25; color: var(--bone); padding-right: 20px; }
+  .block .body { grid-column: span 10; padding-right: 24px; }
+  .block .tech { grid-column: span 6; display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+  .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone-dim); border: 1px solid var(--rule); padding: 5px 8px; border-radius: 3px; }
+
+  /* Speed timeline: milestones on a dotted track */
+  .timeline { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; padding-top: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background-image: radial-gradient(circle, rgba(242,240,234,.55) 1px, transparent 1.4px); background-size: 8px 2px; background-repeat: repeat-x; }
+  .ms { position: relative; padding-right: 22px; }
+  .ms::before { content: ""; position: absolute; top: -24px; left: 0; width: 7px; height: 7px; background: var(--bone); }
+  .ms .d { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone); }
+  .ms .e { margin-top: 8px; font-size: 14.5px; line-height: 1.45; color: var(--bone-dim); max-width: 28ch; }
+  .speedline { grid-column: 1 / -1; margin-top: 30px; font-family: var(--sans); font-size: 18px; color: var(--bone); }
+  .speedline b { font-family: "Jost", var(--sans); font-weight: 500; font-size: 1.5em; }
+
+  /* Around the corner: framed by a dotted snake */
+  .corner { grid-column: 1 / span 16; position: relative; padding: 34px 36px 36px; margin-top: 8px; }
+  .corner::before { content: ""; position: absolute; inset: 0; border: 2px dotted rgba(242,240,234,.4); border-radius: 2px; pointer-events: none; }
+  .corner::after { content: ""; position: absolute; top: -4px; left: -4px; width: 8px; height: 8px; background: var(--bone); animation: crawl 9s linear infinite; }
+  @keyframes crawl { 0% { top: -4px; left: -4px; } 25% { top: -4px; left: calc(100% - 4px); } 50% { top: calc(100% - 4px); left: calc(100% - 4px); } 75% { top: calc(100% - 4px); left: -4px; } 100% { top: -4px; left: -4px; } }
+  .corner .mono { color: var(--bone-dim); }
+  .corner h3 { font-family: "Jost", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(26px, calc(var(--cell) * .55), 48px); line-height: 1.02; margin: 14px 0 16px; color: #fff; }
+
+  .quote { grid-column: 1 / span 18; margin: 0; }
+  .quote p { font-family: var(--sans); font-weight: 500; font-size: clamp(22px, 1.4vw + 10px, 38px); line-height: 1.25; color: var(--bone); margin: 0; text-wrap: balance; }
+  .quote p::before { content: "“"; } .quote p::after { content: "”"; }
+  .quote footer { margin-top: 16px; }
+  .quote + .quote { margin-top: 36px; }
+
+  .next { grid-column: 1 / -1; display: block; text-decoration: none; color: var(--bone); padding: 34px 0 10px; border-top: 1px dotted var(--rule); }
+  .next .mono { display: block; margin-bottom: 14px; }
+  .next .display { font-size: clamp(40px, calc(var(--cell) * 1.2), 120px); transition: text-shadow .5s var(--ease-out), letter-spacing .5s var(--ease-out); animation: none !important; }
+  .next:hover .display, .next:focus-visible .display { letter-spacing: .08em; text-shadow: 20px 0 6px rgba(255,255,255,.2), 44px 0 14px rgba(255,255,255,.1), 80px 0 24px rgba(255,255,255,.05); }
+  .next:focus-visible { outline: none; }
+
+  /* Studio */
+  .svc { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); row-gap: 26px; padding: 48px 0 52px; border-bottom: 1px dotted var(--rule); }
+  .svc .bn { grid-column: span 2; font-family: var(--mono); font-size: 11px; color: var(--bone-faint); padding-top: 10px; }
+  .svc h3 { grid-column: 3 / -1; margin: 0; font-family: "Jost", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(30px, calc(var(--cell) * .7), 64px); line-height: 1; color: #fff; }
+  .svc-tag { grid-column: 3 / span 13; margin: 0; font-family: var(--sans); font-size: clamp(19px, 1.1vw + 10px, 28px); line-height: 1.3; color: var(--bone); text-wrap: pretty; }
+  .svc-proof { grid-column: 17 / -1; grid-row: span 2; padding-left: 20px; border-left: 1px dotted var(--rule); }
+  .svc-proof .v { font-family: "Jost", var(--sans); font-weight: 500; font-size: clamp(34px, calc(var(--cell) * .8), 80px); line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  .svc-proof .v2 { margin-top: 28px; padding-top: 24px; border-top: 1px dotted var(--rule); }
+  .svc-proof .l { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--bone-dim); max-width: 26ch; }
+  .svc-body { grid-column: 3 / span 13; margin: 0; padding-right: 24px; }
+  .svc-gets { grid-column: 3 / span 13; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .svc-gets li { padding: 12px 0 12px 18px; border-top: 1px dotted var(--rule); font-size: 15px; line-height: 1.4; color: var(--bone-dim); position: relative; }
+  .svc-gets li::before { content: ""; position: absolute; left: 0; top: 19px; width: 6px; height: 6px; background: var(--bone); border-radius: 50%; opacity: .7; }
+  .svc-foot { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 6px; }
+  .svc .btn { text-decoration: none; display: inline-block; }
+  .svc .clients { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .svc .clients .also { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone-dim); padding-bottom: 2px; margin-right: 8px; }
+  .svc .clients .mono { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-faint); margin-right: 10px; }
+  .svc .clients a { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone-dim); text-decoration: none; border-bottom: 1px dotted var(--bone-faint); padding-bottom: 2px; margin-right: 8px; }
+  .svc .clients a:hover, .svc .clients a:focus-visible { color: var(--bone); outline: none; }
+  .trio { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); row-gap: 36px; }
+  .trio > div { grid-column: span 8; padding-right: 30px; }
+  .trio h3 { font-family: "Jost", var(--sans); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(30px, calc(var(--cell) * .7), 64px); margin: 0 0 14px; color: #fff; line-height: 1; }
+  .tenure { grid-column: 1 / -1; }
+  .tn { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-items: center; padding: 12px 0; border-bottom: 1px dotted rgba(242,240,234,.1); color: inherit; text-decoration: none; }
+  .tn .who { grid-column: span 6; font-size: 15px; color: var(--bone); }
+  .tn .track { grid-column: span 16; height: 8px; position: relative; }
+  .tn .bar { position: absolute; right: 0; top: 0; height: 8px; background-image: radial-gradient(circle, rgba(242,240,234,.8) 1.3px, transparent 1.8px); background-size: 8px 8px; background-repeat: repeat-x; background-position: right center; width: 0; transition: width 1.4s var(--ease-out); }
+  .tn .bar::after { content: ""; position: absolute; right: -2px; top: 0; width: 8px; height: 8px; background: var(--bone); }
+  .tn .yrs { grid-column: span 2; text-align: right; font-family: var(--mono); font-size: 11px; color: var(--bone-dim); font-variant-numeric: tabular-nums; }
+  .tn:hover .who, .tn:focus-visible .who { text-decoration: underline dotted; }
+  .axis { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-top: 10px; }
+  .axis span { font-family: var(--mono); font-size: 10px; color: var(--bone-faint); }
+  .axis .a0 { grid-column: 7 / span 8; } .axis .a1 { grid-column: span 8; text-align: right; }
+
+  /* Contact */
+  .mailbig { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 24px; margin-top: 30px; }
+  .mailbig a { font-family: "Jost", var(--sans); font-weight: 500; font-size: clamp(28px, calc(var(--cell) * .8), 76px); color: #fff; text-decoration: none; letter-spacing: .01em; border-bottom: 2px dotted rgba(242,240,234,.5); line-height: 1.1; user-select: all; overflow-wrap: anywhere; }
+  .btn { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: var(--bone); border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; transition: transform .3s var(--ease-out), background .3s; }
+  .btn:hover { transform: translateY(-1px); background: #fff; }
+  .btn:focus-visible { outline: 1px solid var(--bone); outline-offset: 3px; }
+  .btn.ghost { background: transparent; color: var(--bone); border: 1px solid var(--bone-faint); }
+  form.brief { grid-column: 1 / span 14; display: grid; gap: 22px; margin-top: 8px; }
+  .field { display: grid; gap: 8px; }
+  .field label, .field legend { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); padding: 0; }
+  .field input, .field textarea { font: 16px/1.5 var(--sans); color: var(--bone); background: rgba(242,240,234,.04); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; width: 100%; box-sizing: border-box; transition: border-color .25s, background .25s; }
+  .field textarea { min-height: 130px; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--bone-dim); background: rgba(242,240,234,.07); }
+  fieldset.field { border: 0; margin: 0; padding: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tel { display: flex; gap: 8px; }
+  .tel select { flex: 0 0 auto; font: 16px/1.5 var(--sans); color: var(--bone); background: rgba(242,240,234,.04); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 30px 12px 12px; appearance: none; -webkit-appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--bone-dim) 50%), linear-gradient(135deg, var(--bone-dim) 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .tel select:focus { outline: none; border-color: var(--bone-dim); }
+  .tel select option { color: #111; }
+  .tel input { flex: 1 1 auto; min-width: 0; }
+  .form-note { margin: 0; color: var(--bone-dim); font-size: 15px; }
+  .status { border: 1px dotted var(--bone-faint); padding: 18px 20px; display: grid; gap: 12px; }
+  .status pre { margin: 0; white-space: pre-wrap; font: 13px/1.55 var(--mono); color: var(--bone-dim); max-height: 220px; overflow: auto; }
+  .steps { grid-column: 17 / span 8; display: grid; gap: 26px; padding-left: 10px; }
+  .steps div { display: grid; grid-template-columns: 34px 1fr; gap: 6px 10px; }
+  .steps .mono { padding-top: 3px; }
+  .steps h3 { margin: 0; font: 500 17px/1.3 var(--sans); color: var(--bone); }
+  .steps p { grid-column: 2; margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--bone-dim); }
+
+  .foot { grid-column: 1 / -1; margin-top: calc(var(--cell) * 1.5); padding-top: 18px; border-top: 1px dotted var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .foot a { color: var(--bone-dim); text-decoration: none; }
+  .foot a:hover { color: var(--bone); }
+
+
+  /* Generated imagery */
+  .plate { grid-column: 1 / -1; position: relative; margin: 40px 0 0; aspect-ratio: 21 / 8; max-width: 100%; overflow: hidden; border: 1px dotted rgba(242,240,234,.22); background: #0c0c0d; }
+  .plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .plate figcaption { position: absolute; left: 16px; bottom: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(242,240,234,.55); }
+  .plate::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 60%, rgba(10,10,11,.55)); }
+  .plate.flock { aspect-ratio: 2 / 1; }
+  .plate.flock video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plate.flock .say { position: absolute; z-index: 2; right: 16px; bottom: 12px; display: grid; gap: 6px; justify-items: end; cursor: auto; }
+  .plate.flock .say label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(242,240,234,.55); }
+  .plate.flock .say span { display: flex; border: 1px dotted rgba(242,240,234,.4); background: rgba(5,7,13,.55); backdrop-filter: blur(6px); }
+  .plate.flock .say input { width: 15ch; background: transparent; border: 0; outline: 0; color: var(--bone); font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; }
+  .plate.flock .say input::placeholder { color: rgba(242,240,234,.4); }
+  .plate.flock .say button { background: transparent; border: 0; border-left: 1px dotted rgba(242,240,234,.4); color: var(--bone); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 0 12px; cursor: pointer; }
+  .plate.flock .say button:hover, .plate.flock .say input:focus + button { background: rgba(242,240,234,.1); }
+  .plate.flock::after { z-index: 1; }
+  .plate.flock figcaption { z-index: 2; }
+  .peek { position: fixed; left: 0; top: 0; z-index: 7; width: 360px; height: 220px; pointer-events: none; opacity: 0; transform: translate(-999px, -999px); transition: opacity .3s ease; border: 1px dotted rgba(242,240,234,.3); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .peek.on { opacity: 1; }
+  .peek canvas { width: 100%; height: 100%; display: block; }
+  .inner .pages { background: radial-gradient(ellipse 70% 55% at 88% 0%, var(--tint, transparent), transparent 70%); transition: background .8s ease; }
+  @media (max-width: 999px) { .plate { aspect-ratio: 16 / 9; } }
+  @media (max-width: 559px) { .plate { aspect-ratio: 4 / 3; margin-top: 28px; } .plate.flock { aspect-ratio: 16 / 9; } }
+
+  /* Client logos (white marks) */
+  .logo { display: block; width: auto; max-width: min(240px, 60%); object-fit: contain; object-position: left center; opacity: .92; }
+  .case-logo { height: clamp(30px, calc(var(--cell) * .62), 58px); margin-bottom: 26px; }
+  .case-logo.tall { height: clamp(48px, calc(var(--cell) * 1.05), 92px); }
+  .logowall { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 48px; margin: 34px 0 6px; padding: 26px 0; border-top: 1px dotted var(--rule); border-bottom: 1px dotted var(--rule); }
+  .logowall a { display: block; opacity: .5; transition: opacity .3s, transform .4s var(--ease-out); }
+  .logowall a:hover, .logowall a:focus-visible { opacity: 1; transform: translateY(-2px); outline: none; }
+  .logowall img { display: block; height: 30px; width: auto; }
+  .logowall img.tall { height: 46px; }
+  .peek img { position: absolute; left: 14px; top: 12px; height: 22px; width: auto; opacity: .95; }
+  .peek img.tall { height: 34px; }
+  /* 16-column layouts */
+  @media (max-width: 999px) {
+    .row .n { grid-column: span 2; } .row .client { grid-column: span 7; } .row .sector { display: none; } .row .caps { grid-column: span 5; } .row .since { grid-column: span 2; }
+    .tagline, .case-lede, .corner, .quote { grid-column: 1 / -1; }
+    .stat { grid-column: span 8; }
+    .block .bn { grid-column: span 2; } .block h3 { grid-column: span 14; margin-bottom: 10px; } .block .body { grid-column: 3 / span 14; } .block .tech { grid-column: 3 / span 14; margin-top: 12px; }
+    .svc-tag, .svc-body, .svc-gets, .svc-foot { grid-column: 3 / -1; } .svc-proof { grid-column: 3 / -1; grid-row: auto; padding-left: 0; border-left: 0; }
+    .trio > div { grid-column: span 16; }
+    .tn .who { grid-column: span 5; } .tn .track { grid-column: span 9; } .tn .yrs { grid-column: span 2; }
+    .axis .a0 { grid-column: 6 / span 5; } .axis .a1 { grid-column: span 4; }
+    form.brief { grid-column: 1 / -1; } .steps { grid-column: 1 / -1; margin-top: 40px; padding-left: 0; }
+    .timeline { grid-auto-flow: row; grid-auto-columns: auto; padding-top: 0; padding-left: 26px; gap: 22px; }
+    .timeline::before { top: 0; bottom: 0; left: 3px; right: auto; width: 2px; height: auto; background-size: 2px 8px; background-repeat: repeat-y; }
+    .ms::before { top: 4px; left: -26px; }
+  }
+  /* 8-column (phone) layouts */
+  @media (max-width: 559px) {
+    .row .n { grid-column: span 1; } .row .client { grid-column: span 5; } .row .since { grid-column: span 2; } .row .caps { grid-column: 2 / span 7; margin-top: 8px; }
+    .stat { grid-column: span 8; }
+    .block .bn { grid-column: span 1; } .block h3 { grid-column: span 7; } .block .body, .block .tech { grid-column: 2 / span 7; }
+    .svc .bn { grid-column: span 1; } .svc h3 { grid-column: 2 / -1; } .svc-tag, .svc-body, .svc-gets, .svc-foot, .svc-proof { grid-column: 2 / -1; } .svc-gets { grid-template-columns: 1fr; }
+    .trio > div { grid-column: span 8; }
+    .tn .who { grid-column: span 3; font-size: 13px; } .tn .track { grid-column: span 4; } .tn .yrs { grid-column: span 1; }
+    .axis { display: none; }
+    .two { grid-template-columns: 1fr; }
+    .corner { padding: 26px 20px; }
+  }
+</style>
+
+</head>
+<body>
+<main class="hero" id="hero" aria-label="Favish">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <svg class="word" id="fav" aria-label="FAV" role="img" viewBox="0 0 873 338">
+    <defs>
+      <g id="g-fav">
+        <path d="M0 330.436H65.8382V211.164H146.78L175.179 144.831H65.8382V73.8895H205.492L233.678 7.55615H0V330.436Z"/>
+        <path d="M731.24 172.372L659.871 7.55615H588.077L727.837 333.008C730.815 339.866 730.815 339.437 733.793 333.008L873.021 7.55615H800.801L731.134 172.479L731.24 172.372Z"/>
+        <path d="M408.644 4.98434L269.309 330.436H341.529L364.61 275.783H458.847L482.459 330.436H554.253L414.6 4.98434C411.622 -1.87404 411.622 -1.44539 408.644 4.98434ZM391.838 211.164L411.09 165.513L430.873 211.164H391.838Z"/>
+      </g>
+      <filter id="blur-fav" x="-50%" y="-20%" width="200%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="gb-fav" stdDeviation="2 2"/></filter>
+    </defs>
+    <g filter="url(#blur-fav)" id="echo-fav"></g>
+  </svg>
+
+  <svg class="word" id="ish" aria-label="ISH" role="img" viewBox="0 0 774 338">
+    <defs>
+      <g id="g-ish" transform="translate(-988.956 0)">
+        <path d="M1054.79 7.55615H988.956V330.436H1054.79V7.55615Z"/>
+        <path d="M1297.51 131.972C1251.78 112.575 1246.67 105.288 1246.67 89.7497C1246.67 78.4977 1259.01 69.0674 1282.52 69.0674C1293.15 69.0674 1314.96 69.9247 1329.95 88.4638L1383.35 49.2424C1363.24 20.8444 1325.7 2.73401 1281.24 2.73401C1222.74 2.73401 1180.83 39.2763 1180.83 90.0712C1180.83 140.866 1208.17 164.978 1254.33 185.231C1300.92 205.914 1326.55 214.915 1326.55 240.313C1326.55 259.709 1306.45 269.139 1280.39 268.282C1249.22 267.425 1232.95 242.027 1229.12 236.883L1175.73 275.569C1184.66 290.679 1216.78 334.508 1282.52 334.508C1348.25 334.508 1392.71 295.715 1392.71 238.062C1392.71 180.409 1353.35 155.44 1297.41 131.757L1297.51 131.972Z"/>
+        <path d="M1697.12 7.55615V144.831H1581.71V7.55615H1515.98V330.436H1581.71V211.164H1697.12V330.436H1762.85V7.55615H1697.12Z"/>
+      </g>
+      <filter id="blur-ish" x="-50%" y="-20%" width="200%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="gb-ish" stdDeviation="2 2"/></filter>
+    </defs>
+    <g filter="url(#blur-ish)" id="echo-ish"></g>
+  </svg>
+
+  <a class="mark" id="mark" href="#home" aria-label="Favish home"><svg viewBox="0 0 270 270" aria-hidden="true" width="100%" height="100%">
+    <defs><filter id="blur-mark" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1"/></filter></defs>
+    <path filter="url(#blur-mark)" d="M2 2V268H268V2H2ZM121.621 148.379H49.6847V197.059L66.131 180.613V164.825H82.5773V187.423L33.2384 236.778V131.932H114.811L131.258 115.486H66.131V99.0397H170.96L121.621 148.379ZM187.423 82.5773H49.6847V115.47H33.2384V66.131H180.613L197.075 49.6847H66.131V33.2384H236.762L187.407 82.5773H187.423Z"/>
+  </svg></a>
+
+  <nav class="chrome nav" id="nav" aria-label="Primary">
+    <a href="#work" data-route="work">Work</a>
+    <a href="#studio" data-route="studio">Studio</a>
+    <a href="#contact" data-route="contact">Contact</a>
+  </nav>
+
+  <nav class="chrome support" id="support" aria-label="What Favish does">
+    <a href="#studio/development"><i>01</i>Web development</a><a href="#studio/revenue"><i>02</i>Ads &amp; subscriptions</a><a href="#studio/data"><i>03</i>Data science</a><a href="#studio/hosting"><i>04</i>Hosting &amp; uptime</a>
+  </nav>
+
+  <div class="chrome pitch" id="pitch">
+    <div class="scene" aria-live="polite"><span id="scene-num">Scene 01 / 06</span><span class="bar"><i id="scene-bar"></i></span></div>
+    <p><b>We build the web, run it and make it pay.</b> Ad sales and subscriptions for publishers, plus the development, hosting and data science behind them. Founder-led and built in-house, so you can focus on what you do best.</p>
+    <a class="cta" href="#contact">Start something <span aria-hidden="true">→</span></a>
   </div>
-</div>
 
-<div>
-  <div class="container py-3 py-md-6">
+  <div class="pages" id="pages"></div>
+  <canvas id="grain" aria-hidden="true"></canvas>
+</main>
 
-    <div class="row mb-1">
-      <div class="col-12 ta-c">
-        <h2 class="fz-2 fw-black mb-1">Case Studies</h2>
+<script src="/assets/work/alaska/tails.js"></script>
+<script src="/assets/work/alaska/routes.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const hero = $('hero');
+  const bg = $('bg'), bgx = bg.getContext('2d');
+  const field = $('field'), fx = field.getContext('2d');
+  const grain = $('grain'), gx = grain.getContext('2d');
+  const favSvg = $('fav'), ishSvg = $('ish'), markSvg = $('mark');
+  const nav = $('nav'), support = $('support'), pitch = $('pitch');
+  const sceneNum = $('scene-num'), sceneBar = $('scene-bar');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canFilter = 'filter' in bgx;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // ================= Photos =================
+  const root = document.documentElement.dataset;
+  const SETS = {
+    desktop: { base: root.photoBase || 'img/', files: ['01-kauai-napali-coast.jpg', '02-iceland-moss-falls.jpg', '03-kauai-valley-light.jpg', '04-concert-stage.jpg', '05-iceland-rock-falls.jpg', '06-snow-pines.jpg'] },
+    mobile:  { base: root.photoBaseMobile || 'img/mobile/', files: ['01-kauai-napali-cliffs.jpg', '02-evergreen-ornaments.jpg', '03-chicago-river-fountain.jpg', '04-iceland-rift-river.jpg', '05-iceland-moss-falls.jpg', '06-golden-in-cap.jpg', '07-ski-tips.jpg'] },
+  };
+  const cache = {};
+  function loadSet(key) {
+    if (cache[key]) return cache[key];
+    const list = SETS[key].files.map(() => null);
+    SETS[key].files.forEach((f, i) => {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => { list[i] = { color: im, w: im.naturalWidth, h: im.naturalHeight }; };
+      im.src = SETS[key].base + f;
+    });
+    return (cache[key] = list);
+  }
+  let photos = [], activeSet = null;
+  let cur = 0, prev = -1, sceneStart = 0, fadeStart = -1e9, kick = 0;
+  function useSet(key) {
+    if (key === activeSet) return;
+    activeSet = key; photos = loadSet(key);
+    prev = -1; cur = 0; sceneStart = performance.now(); fadeStart = -1e9;
+    sceneNum.textContent = `Scene 01 / ${String(photos.length).padStart(2, '0')}`;
+  }
+
+  // ================= Grid =================
+  // Everything is placed in whole cells. G.x/G.y is the top-left grid line.
+  const G = { cols: 24, rows: 12, c: 64, x: 0, y: 0 };
+  const gxp = i => G.x + i * G.c, gyp = j => G.y + j * G.c;
+  let W = 0, H = 0, DPR = 1, portrait = false;
+  const L = {}; // layout, in grid units
+
+  // ================= Wordmark echoes =================
+  const N = 8;
+  function buildEchoes(groupId, ref) {
+    const g = $(groupId), ns = 'http://www.w3.org/2000/svg';
+    return Array.from({ length: N }, (_, i) => {
+      const u = document.createElementNS(ns, 'use'); u.setAttribute('href', ref); g.appendChild(u);
+      return { el: u, t: i / (N - 1), phase: Math.random() * 6.28 };
+    });
+  }
+  const words = {
+    fav: { echoes: buildEchoes('echo-fav', '#g-fav'), gb: $('gb-fav'), smear: 1, vel: 0, dir: -1, next: 3.2, lastBlur: '' },
+    ish: { echoes: buildEchoes('echo-ish', '#g-ish'), gb: $('gb-ish'), smear: 1, vel: 0, dir: 1, next: 4.6, lastBlur: '' },
+  };
+
+  function resize() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    portrait = W / H < .9;
+    useSet(portrait ? 'mobile' : 'desktop');
+    bg.width = W; bg.height = H;
+    field.width = Math.round(W * DPR); field.height = Math.round(H * DPR); fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    grain.width = Math.ceil(W / 2); grain.height = Math.ceil(H / 2);
+    off.width = Math.ceil(W / 2); off.height = Math.ceil(H / 2);
+
+    G.cols = W < 560 ? 8 : W < 1000 ? 16 : 24;
+    G.c = W / (G.cols + 2);
+    G.rows = Math.max(8, Math.floor(H / G.c) - 2);
+    G.x = G.c; G.y = (H - G.rows * G.c) / 2;
+    document.documentElement.style.setProperty('--cell', G.c + 'px');
+
+    // Wordmark: cap height locked to whole or half cells; rows locked to grid lines.
+    const CAP = 323, favW = 873 / CAP, ishW = 774 / CAP; // width per unit of cap height
+    let cap = portrait ? Math.floor((G.cols * .96 / favW) * 2) / 2 : Math.min(4, Math.floor((G.cols * .46 / favW) * 2) / 2);
+    cap = Math.max(1.5, cap);
+    Object.assign(L, { cap });
+    if (!portrait) {
+      // Wide, short screens: shrink the wordmark until FAV and ISH leave at least two clear rows for the services line.
+      while (cap > 1.5 && (G.rows - 1 - cap) - (1 + cap) < 2) cap -= .5;
+      L.cap = cap;
+      L.favRow = 1; L.favCol = 0;
+      L.ishRow = G.rows - 1 - cap; L.ishRight = G.cols;
+      L.supportRow = Math.round((L.favRow + cap + L.ishRow) / 2);
+    } else {
+      L.favRow = 2; L.favCol = 0;
+      L.ishRow = L.favRow + cap + 1; L.ishRight = G.cols;
+      L.supportRow = L.ishRow + cap + 1;
+    }
+    placeWord(favSvg, gxp(L.favCol), gyp(L.favRow), cap, 873);
+    placeWord(ishSvg, gxp(L.ishRight) - ishW * cap * G.c, gyp(L.ishRow), cap, 774);
+
+    // Logo: 2 cells (3 on wide screens), top-right, on the grid
+    placeMark();
+    const rs = document.documentElement.style;
+    rs.setProperty('--gx', G.x + 'px'); rs.setProperty('--gy', G.y + 'px'); rs.setProperty('--cols', G.cols);
+
+    // Nav: each item starts on its own column, in row 0
+    Object.assign(nav.style, { left: 0, top: (gyp(0) - G.c) + 'px', width: '100%' });
+    const navCols = G.cols <= 8 ? [0, 2, 4] : [0, 2, 4];
+    [...nav.children].forEach((a, i) => { a.hidden = i >= navCols.length; if (i < navCols.length) a.style.left = gxp(navCols[i]) + 'px'; });
+    nav.style.top = (G.y - G.c) + 'px';
+    nav.style.height = G.c + 'px';
+
+    // Support row: words pinned to columns
+    const supCols = G.cols >= 24 ? [0, 6, 12, 18] : [0, 4, 8, 12];
+    Object.assign(support.style, { left: 0, top: gyp(L.supportRow) + 'px', width: '100%' });
+    [...support.children].forEach((a, i) => {
+      if (G.cols <= 8) { a.style.left = gxp(0) + 'px'; a.style.top = (i * 24 - 24) + 'px'; }   // phones: a short stacked list
+      else { a.style.left = gxp(supCols[i]) + 'px'; a.style.top = '0px'; }
+    });
+
+    // Pitch: bottom-left, bottom edge on the last grid line, left on column 0
+    const pitchW = portrait ? G.cols * G.c : Math.min(7, G.cols * .4) * G.c;
+    Object.assign(pitch.style, { left: gxp(0) + 'px', width: pitchW + 'px', bottom: (H - gyp(G.rows)) + 'px' });
+    if (portrait) pitch.style.bottom = (H - gyp(G.rows)) + 'px';
+
+    buildTicks();
+    traces.length = 0;
+  }
+  function placeMark() {
+    const home = typeof route === 'undefined' || route === 'home';
+    const m = home ? (G.cols >= 24 && G.rows >= 11 ? 3 : 2) * G.c * (portrait ? .75 : 1) : Math.max(40, G.c * (portrait ? .8 : 1));
+    Object.assign(markSvg.style, { width: m + 'px', height: m + 'px', left: (gxp(G.cols) - m) + 'px', top: (home ? gyp(0) : G.y - G.c + (G.c - m) / 2) + 'px' });
+  }
+  function placeWord(svg, x, y, cap, vbw) {
+    const k = cap * G.c / 323;            // screen px per artboard unit (cap = 323 units)
+    Object.assign(svg.style, { left: x + 'px', top: (y - 7.5 * k) + 'px', width: vbw * k + 'px', height: 338 * k + 'px' });
+    svg.dataset.k = k;
+  }
+
+  // ================= Ticks + traces =================
+  let ticks = [];
+  function buildTicks() {
+    ticks = [];
+    for (let i = 0; i <= G.cols; i++) for (let j = 0; j <= G.rows; j++)
+      ticks.push({ i, j, x: gxp(i), y: gyp(j), glow: 0, born: .15 + i * .035 + Math.random() * .12 });
+  }
+  const traces = [], lastSpawn = { x: -1e4, y: -1e4 };
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function spawnTrace(nearCursor) {
+    let i, j;
+    if (nearCursor) { i = Math.round((P.x - G.x) / G.c) + Math.round((Math.random() - .5) * 2); j = Math.round((P.y - G.y) / G.c) + Math.round((Math.random() - .5) * 2); }
+    else { i = Math.floor(Math.random() * (G.cols + 1)); j = Math.floor(Math.random() * (G.rows + 1)); }
+    i = clamp(i, 0, G.cols); j = clamp(j, 0, G.rows);
+    traces.push({ pts: [[i, j]], d: DIRS[Math.floor(Math.random() * 4)], cursor: !!nearCursor, rate: nearCursor ? 6 : 10, max: nearCursor ? 5 + Math.floor(Math.random() * 8) : 8 + Math.floor(Math.random() * 14), age: 0, dying: false, fade: 1 });
+  }
+  function stepTrace(tr) {
+    const [i, j] = tr.pts[tr.pts.length - 1];
+    let d = tr.d;
+    if (Math.random() < .38) {
+      // turn; lean toward the cursor about half the time
+      const ci = (P.x - G.x) / G.c, cj = (P.y - G.y) / G.c;
+      // ambient snakes drift toward the cursor; cursor-born snakes run outward from it
+      const sgn = tr.cursor ? -1 : 1;
+      if (Math.random() < .5) d = Math.abs(ci - i) > Math.abs(cj - j) ? [sgn * (Math.sign(ci - i) || 1), 0] : [0, sgn * (Math.sign(cj - j) || 1)];
+      else d = DIRS[Math.floor(Math.random() * 4)];
+    }
+    let ni = i + d[0], nj = j + d[1];
+    if (ni < 0 || ni > G.cols || nj < 0 || nj > G.rows) { d = [-d[0], -d[1]]; ni = i + d[0]; nj = j + d[1]; }
+    tr.d = d; tr.pts.push([ni, nj]);
+  }
+
+  // ================= Grain =================
+  const tiles = Array.from({ length: 4 }, () => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), d = x.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); return gx.createPattern(c, 'repeat');
+  });
+
+  // ================= Pointer =================
+  const P = { x: innerWidth * .62, y: innerHeight * .5, tx: innerWidth * .62, ty: innerHeight * .5, vx: 0, active: false, last: 0 };
+  const S = { x: P.x, y: P.y, r: 0 }; // colour spotlight (lags behind)
+  const onMove = e => { P.tx = e.clientX; P.ty = e.clientY; P.active = true; P.last = performance.now(); };
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  hero.addEventListener('pointerleave', () => { P.active = false; });
+
+  function go(n) {
+    if (!photos.length) return;
+    n = (n + photos.length) % photos.length; if (n === cur) return;
+    prev = cur; cur = n; fadeStart = sceneStart = performance.now();
+    words.fav.vel += 1.6; words.ish.vel += 1.9;   // scene change = both words smear
+    sceneNum.textContent = `Scene ${String(cur + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
+  }
+  hero.addEventListener('click', e => { if (route === 'home' && !e.target.closest('a') && !e.target.closest('#pages')) go(cur + 1); });
+  addEventListener('keydown', e => { if (route !== 'home') return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+
+  // ================= Drawing helpers =================
+  const off = document.createElement('canvas'), ox = off.getContext('2d');
+  function cover(ctx, src, sw, sh, cw, ch, alpha, zoom, blur, dx, dy) {
+    if (!src || alpha <= .002) return;
+    const sc = Math.max(cw / sw, ch / sh) * zoom, w = sw * sc, h = sh * sc;
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (canFilter && blur > .3) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+    ctx.drawImage(src, (cw - w) / 2 + dx, (ch - h) / 2 + dy, w, h);
+    ctx.restore();
+  }
+
+  const HOLD = 9000, FADE = 1800;
+  const t0 = performance.now();
+  let frame = 0, innerFade = 0;
+
+  function tick(now) {
+    const T = (now - t0) / 1000; frame++;
+
+    // pointer + idle drift
+    if (!P.active || now - P.last > 4000) { P.tx = W * (.55 + .3 * Math.sin(T * .14)); P.ty = H * (.5 + .25 * Math.sin(T * .19 + 1)); }
+    const px = P.x; P.x += (P.tx - P.x) * .2; P.y += (P.ty - P.y) * .2;
+    P.vx += ((P.x - px) - P.vx) * .15;
+    S.x += (P.x - S.x) * .05; S.y += (P.y - S.y) * .05;
+    const spotIn = reduce ? 1 : clamp((T - 2.4) / 1.4, 0, 1);
+    S.r += ((Math.max(W, H) * (portrait ? .42 : .24)) * spotIn - S.r) * .08;
+
+    // ----- photo: B&W everywhere, colour inside the spotlight -----
+    const sinceScene = now - sceneStart;
+    const inner = route !== 'home';
+    if (!reduce && !inner && T > 3 && sinceScene > HOLD) go(cur + 1);
+    const f = reduce ? 1 : clamp((now - fadeStart) / FADE, 0, 1);
+    const photoIn = reduce ? 1 : clamp((T - .9) / 1.6, 0, 1);
+    const nx = S.x / W - .5, ny = S.y / H - .5;
+    const dx = reduce ? 0 : -nx * W * .02, dy = reduce ? 0 : -ny * H * .02;
+    const zoom = 1.08 - .05 * clamp(sinceScene / (HOLD + FADE), 0, 1);
+    const layers = [];
+    if (prev >= 0 && f < 1 && photos[prev]) layers.push([photos[prev], 1 - f, 1.03 + .03 * f, f * 18]);
+    if (photos[cur]) layers.push([photos[cur], prev >= 0 ? f : 1, zoom, (1 - f) * 18 + (1 - photoIn) * 26]);
+
+    bgx.globalCompositeOperation = 'source-over';
+    bgx.fillStyle = '#0a0a0b'; bgx.fillRect(0, 0, W, H);
+    innerFade += ((inner ? 1 : 0) - innerFade) * .08;
+    if (innerFade < .995) for (const [p, a, z, b] of layers) cover(bgx, p.color, p.w, p.h, W, H, a * photoIn * (1 - innerFade), z, b, dx, dy);
+    // scrim, lifted a little around the cursor so the photo glows where you look
+    const sg = bgx.createRadialGradient(S.x, S.y, 0, S.x, S.y, Math.max(S.r, 1));
+    sg.addColorStop(0, 'rgba(10,10,11,.28)'); sg.addColorStop(1, 'rgba(10,10,11,.52)');
+    bgx.fillStyle = sg; bgx.fillRect(0, 0, W, H);
+    const v = bgx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .8);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)');
+    bgx.fillStyle = v; bgx.fillRect(0, 0, W, H);
+
+    // ----- ticks -----
+    fx.clearRect(0, 0, W, H);
+    const R = G.c * 3.2;
+    const t = Math.max(1.5, G.c * .035);
+    fx.fillStyle = '#fff';
+    for (const k of ticks) {
+      const vis = reduce ? 1 : clamp((T - k.born) / .1, 0, 1);
+      if (!vis) continue;
+      const d = Math.hypot(k.x - P.x, k.y - P.y);
+      k.glow += (clamp(1 - d / R, 0, 1) ** 2 - k.glow) * .1;
+      const flick = vis < 1 && Math.random() > .5 ? .15 : 1;
+      fx.globalAlpha = (.2 + k.glow * .4) * flick;
+      const s = t * (1 + k.glow * .8);
+      fx.fillRect(k.x - s / 2, k.y - s / 2, s, s);
+    }
+
+    // ----- dotted traces -----
+    if (!reduce && T > .8) {
+      // cursor: a new snake every ~2/3 cell of movement, plus a slow trickle while hovering still
+      let nCur = 0; for (const tr of traces) if (tr.cursor) nCur++;
+      const moved = Math.hypot(P.x - lastSpawn.x, P.y - lastSpawn.y);
+      if (P.active && nCur < (route !== 'home' ? (portrait ? 3 : 6) : (portrait ? 6 : 12)) && (moved > G.c * .9 || frame % 50 === 0)) { spawnTrace(true); lastSpawn.x = P.x; lastSpawn.y = P.y; }
+      // ambient: a few wanderers so the grid never sits dead
+      if (frame % 100 === 0 && traces.length - nCur < (portrait ? 2 : 3)) spawnTrace(false);
+      const gap = Math.max(4, G.c / 12), dot = Math.max(1.2, G.c * .02);
+      for (let n = traces.length - 1; n >= 0; n--) {
+        const tr = traces[n]; tr.age++;
+        if (!tr.dying && tr.age % tr.rate === 0) { stepTrace(tr); if (tr.pts.length > tr.max) tr.dying = true; }
+        if (tr.dying) { tr.fade -= .008; if (tr.fade <= 0) { traces.splice(n, 1); continue; } }
+        const pts = tr.pts, segs = pts.length - 1;
+        const partial = (tr.age % tr.rate) / tr.rate;
+        for (let s = 0; s < segs; s++) {
+          const [ai, aj] = pts[s], [bi, bj] = pts[s + 1];
+          const ax = gxp(ai), ay = gyp(aj), bx = gxp(bi), by = gyp(bj);
+          const len = Math.hypot(bx - ax, by - ay), last = s === segs - 1 && !tr.dying;
+          const upto = last ? len * partial : len;
+          fx.globalAlpha = tr.fade * (.14 + .34 * (s + 1) / segs);
+          for (let q = 0; q <= upto; q += gap) fx.fillRect(ax + (bx - ax) * q / len - dot / 2, ay + (by - ay) * q / len - dot / 2, dot, dot);
+        }
+        // bright head
+        if (!tr.dying) {
+          const [hi, hj] = pts[pts.length - 1]; fx.globalAlpha = .5 * tr.fade;
+          fx.fillRect(gxp(hi) - dot, gyp(hj) - dot, dot * 2, dot * 2);
+        }
+      }
+    }
+    fx.globalAlpha = 1;
+
+    // ----- wordmark smear -----
+    // smear: 0 = sharp, 1 = full streak. Load starts at full smear and snaps in.
+    const speed = reduce ? 0 : Math.min(1.4, Math.abs(P.vx) / 22);
+    for (const [key, w] of Object.entries(words)) {
+      if (!reduce && T > w.next) { w.vel += .9 + Math.random() * 1.1; w.next = T + 6 + Math.random() * 5; }
+      const target = reduce ? .04 : .04 + speed * .2;
+      // spring toward target; impulses push it out
+      w.vel += (target - w.smear) * .06; w.vel *= .8; w.smear = Math.max(0, w.smear + w.vel * .12);
+      const s = reduce ? .04 : (T < .3 ? 1 : w.smear);
+      const dir = P.vx !== 0 && speed > .15 ? -Math.sign(P.vx) : w.dir;
+      const k = +(key === 'fav' ? favSvg : ishSvg).dataset.k || 1;
+      const reach = 380;                                  // artboard units at full smear
+      for (const e of w.echoes) {
+        const x = dir * Math.pow(e.t, 1.6) * s * reach + (reduce ? 0 : Math.sin(T * .8 + e.phase) * 1.2);
+        e.el.setAttribute('x', x.toFixed(1));
+        e.el.style.fillOpacity = (.22 * (1 - Math.min(.7, s * .5) * e.t)).toFixed(3);
+      }
+      // sharp snap: when smear is low and falling, blur tightens below the resting 2
+      const bx = (s < .06 ? 1.2 : 2) + s * 36, by = 1.6 + s * 1.5;
+      const str = `${bx.toFixed(1)} ${by.toFixed(1)}`;
+      if (str !== w.lastBlur) { w.gb.setAttribute('stdDeviation', str); w.lastBlur = str; }
+    }
+
+    // ----- grain -----
+    if (frame % 3 === 0) {
+      gx.clearRect(0, 0, grain.width, grain.height);
+      gx.save(); gx.translate(-Math.random() * 128, -Math.random() * 128);
+      gx.fillStyle = tiles[frame % 4]; gx.fillRect(0, 0, grain.width + 128, grain.height + 128); gx.restore();
+    }
+
+    if (T > 2.2 && !hero.classList.contains('loaded')) { hero.classList.add('loaded'); sceneStart = now; }
+    sceneBar.style.transform = `scaleX(${reduce ? 0 : clamp(sinceScene / HOLD, 0, 1)})`;
+    if (inner) tickPlates(T);
+    requestAnimationFrame(tick);
+  }
+
+
+  // ================= Site content =================
+  const EMAIL = 'michael@favish.com';
+  const CAPS = ['Advertising', 'Subscriptions', 'Development', 'Hosting & uptime', 'Data science', 'Commerce', 'AI & automation'];
+  const CASES = [
+    {
+      id: 'alaska-airlines', name: 'Alaska Airlines', sector: 'Aviation · employee experience', since: 2025,
+      caps: ['Development', 'AI & automation'],
+      tagline: 'Culture you can see: on stage, in the app, in every crew room.',
+      lede: 'Over the last year we’ve partnered with Alaska’s communications team to build one-of-a-kind experiences for its people: a flock of drone-like lights for the stage at its Universal Studios event, the Team AAG Digital Passport, the Atmos Advisor game, and Shoutouts, a recognition platform built around the company’s core values. Most of it lives inside the Team AAG employee app, for a workforce spread across an entire flight network.',
+      stats: [
+        ['9,000', 'lights in the One Team show, one for every voice'],
+        ['4', 'core values, made visible on stage and in everyday recognition'],
+        ['1', 'Digital Passport for employees to track and share their travels'],
+      ],
+      source: 'Favish projects for Alaska Airlines, 2025–26',
+      blocks: [
+        ['One Team lights', 'A flock of drone-like lights that fills the sky above the stage at Alaska’s Universal Studios event, a community moment while the CEO speaks. Employee words arrive one by one, gather into the four core values, trace both airlines’ route networks and land as one team. Built with the event team to come back for town halls. The plate above is a live, lighter cut of it: move through it, or give it a word.', ['Live show', 'WebGL', 'Generative']],
+        ['Shoutouts', 'An employee recognition platform where people recognize colleagues for living and upholding Alaska’s core values. It turns the values on the wall into something the whole company sees every day.', ['Recognition', 'Core values', 'SendGrid']],
+        ['Team AAG Digital Passport', 'Employees collect stamps as they fly the network and share their travels with each other: a love of travel turned into culture that people pass around.', ['Gamification', 'Sharing', 'Staffbase']],
+        ['Atmos Advisor', 'A quiz game that teaches flight attendants the Atmos Rewards program, with skill-based scoring, XP, leaderboards and contest tools for the comms team.', ['Game design', 'Leaderboards']],
+        ['AI briefings & smart search', 'A daily AI-assembled executive news briefing, plus smart search and service-bulletin tracking across the intranet.', ['AI', 'Elasticsearch']],
+      ],
+      timeline: [],
+      speed: ['4 launches', 'a game, a passport, a recognition platform and a live show, in about a year'],
+      corner: ['Executive news, assembled by AI every morning', 'Alaska’s communications team wanted leadership to start each day already caught up. Together we built an engine that reads the coverage, clusters the stories and has a briefing ready every morning.'],
+      quotes: [
+        ['Favish is the secret sauce behind the custom Staffbase integrations we’ve built at Alaska… Their work is truly TOP TIER.', 'Senior Manager, Communications Operations, Alaska Airlines'],
+      ],
+    },
+    {
+      id: 'kirksey', name: 'Kirksey Architecture', sector: 'Architecture · Houston, Austin, Dallas', since: 2025,
+      caps: ['Development', 'AI & automation'],
+      tagline: 'A CMS as easy as Shopify, with AI that writes the first draft.',
+      lede: 'A beautiful new site for one of Texas’s leading architecture firms, and underneath it a custom CMS we modeled on Shopify’s editor: clean, visual and fast. Then, working with Kirksey’s marketing team, we added AI to help with the hardest part of publishing, the blank page.',
+      stats: [
+        ['0', 'blank pages: every new project starts from an AI-drafted head start'],
+        ['1', 'editor for every page and project'],
+        ['Fixed', 'completion date, guaranteed in the contract'],
+      ],
+      source: 'Project schedule, 2026',
+      blocks: [
+        ['A Shopify-grade editor', 'Projects combine structured data with a flexible block body, and the same editor powers every page, with a searchable block picker, live responsive layouts and drag-to-reorder. Editors get the polish of Shopify, built around how architects actually publish.', ['Custom CMS', 'Block editor', 'Vercel previews']],
+        ['AI that solves the cold start', 'New project pages used to start empty. Now the CMS reads the firm’s normal business documents and the images in OpenAsset, then drafts the page in Kirksey’s own voice and narrative structure, so editors begin with a head start, not a blank screen.', ['AI drafting', 'OpenAsset', 'Style guide']],
+        ['AI review for voice & content', 'The same AI reviews existing pages for tone, voice and content issues, with instant checks and suggestions right in the editor before anything publishes.', ['AI review', 'Editorial checks']],
+        ['OpenAsset, built in', 'Browse the firm’s photo library by project, view, type and space without leaving the editor, then create a new project straight from OpenAsset.', ['OpenAsset']],
+        ['Design system & migration', 'Information architecture built around markets, disciplines and project types, a component-based design system, a floating navigation for image-first browsing, and every news post, blog and award carried over.', ['Figma', 'Framer', 'Content migration', 'Paylocity API']],
+      ],
+      timeline: [['Dec 2025', 'Discovery & approval'], ['Jan 7, 2026', 'Kickoff'], ['Aug 12, 2026', 'Guaranteed build completion date'], ['Sep 2026', 'AI drafting & review in the editor']],
+      speed: ['7 months', 'from kickoff to the guaranteed build completion date'],
+      corner: ['Project pages that write their own first draft', 'Kirksey’s architects already document every project beautifully, in proposals, photo sheets and reports. The CMS turns that material into a first draft in the firm’s own voice, so their team spends its time refining the story instead of starting it.'],
+      quotes: [],
+    },
+    {
+      id: 'kitco', name: 'Kitco', sector: 'Precious-metals news & data', since: 2018,
+      caps: ['Advertising', 'Development', 'Hosting & uptime'],
+      tagline: 'Where the world checks the price of gold.',
+      lede: 'Alongside Kitco’s newsroom and sales team, we rebuilt the platform behind its live prices, news and video, and we help run the advertising business that funds it.',
+      stats: [
+        ['+51%', 'page views in 2025: 277.9M, up from 182.9M'],
+        ['8 yrs', 'working alongside Kitco’s newsroom and sales team'],
+                ['14', 'currencies in the live price table'],
+      ],
+      source: 'Kitco site analytics, 2025',
+      blocks: [
+        ['Replatform', 'A headless Drupal CMS with a Next.js front end and a GraphQL edge cache on Google Cloud: faster pages, video and audio publishing, and a relaunched community forum.', ['Drupal', 'Next.js', 'GraphQL CDN', 'GCP']],
+        ['Price data', 'Redesigned price pages, embeddable price widgets, TradingView charts and currency pages built for search. The live price table covers 14 currencies.', ['TradingView', 'TimescaleDB', 'SEO']],
+        ['Apps', 'Market and breaking-news push alerts for the Kitco Gold Live! app on iOS and Android.', ['Firebase Cloud Messaging', 'Kubernetes']],
+        ['Revenue', 'We help run Kitco’s programmatic advertising and national ad sales, with partners across content recommendation, video and addressability.', ['Programmatic', 'Direct sales', 'Ad ops']],
+        ['Operations', 'Hosting, time-series price storage, DDoS protection and search reliability for a site that spikes whenever metals move.', ['GCP', 'Cloud Armor', 'Monitoring']],
+      ],
+      timeline: [['Jan 2018', 'On-site in Montreal; push alerts for the app'], ['2022–24', 'Full replatform'], ['Apr 19, 2024', 'New Kitco Forum soft-launches'], ['2025', 'Page views up 51%']],
+      speed: ['+51%', 'page views in a single year'],
+      corner: ['Better charts, lower data costs', 'Working with Kitco’s team, we moved its charts to TradingView: better charts for readers, and a meaningful saving on data-feed costs.'],
+      quotes: [],
+    },
+    {
+      id: 'magnilife', name: 'MagniLife', sector: 'Health & wellness · The Magni Group', since: 2019,
+      caps: ['Data science', 'Commerce', 'AI & automation', 'Development'],
+      tagline: 'A consumer brand with an AI back office.',
+      lede: 'MagniLife’s customers still call the phone number and mail in order forms. Together with MagniLife’s team, we built the systems that meet them there, and the data science that shows which ads work best.',
+      stats: [
+        ['44 days', 'from kickoff to an AI phone agent answering real customers'],
+        ['2', 'AI systems handling customers: a phone agent and a mail-in order reader'],
+        ['57–81', 'Amazon listings health-checked every morning'],
+        ['5', 'media channels modeled: print, TV, streaming, Amazon, search & social'],
+      ],
+      source: 'Project records, 2025–26',
+      blocks: [
+        ['Marketing data science', 'One warehouse for magnilife.com, Amazon, Walmart, Walgreens and CVS sales and retail scan data, with daily Amazon health alerts and media-mix modeling across print, TV, streaming and online. It gives the marketing team a clear view of the best return per product and time slot.', ['BigQuery', 'Media-mix modeling', 'Forecasting', 'Amazon SP-API']],
+        ['Commerce', 'We run magnilife.com. In 2025 we moved it from Magento to Shopify, alongside wholesale stores for sister brand Tattoo Goo, with shipping, tax and SAP order sync wired in.', ['Shopify', 'ShipStation', 'TaxJar', 'SAP']],
+        ['AI call center', 'A voice agent answers the store’s phone line. It searches the product catalog, looks up order status and shows every call on a live dashboard. It handles routine questions around the clock, so the team can focus on the calls that need a person.', ['Twilio', 'OpenAI voice', 'Agentic search']],
+        ['Mail-in orders', 'Vision AI reads mailed-in order forms and checks, matches them to customers and creates the order in Shopify, so the team reviews and approves orders instead of retyping them.', ['Google Vision AI', 'Shopify API']],
+      ],
+      timeline: [['Nov 2019', 'Site rebuild kickoff'], ['Apr 2025', 'Magento → Shopify'], ['Oct 21, 2025', 'AI call center kickoff'], ['Dec 4, 2025', 'Live on the store’s phone line']],
+      speed: ['44 days', 'from kickoff to a live AI phone agent'],
+      corner: ['The forecast saw the spike coming', 'When a print ad ran in the AARP Bulletin, our media model had already forecast the exact sales spike it produced. Now the marketing team uses the same model to set TV price ceilings by product and time slot, putting each dollar where it works hardest.'],
+      quotes: [],
+    },
+    {
+      id: 'zerohedge', name: 'ZeroHedge', sector: 'Financial media', since: 2014,
+      caps: ['Advertising', 'Subscriptions', 'Data science', 'Development', 'Hosting & uptime'],
+      tagline: 'So the newsroom can just write.',
+      lede: 'ZeroHedge built one of the most-read independent financial voices on the internet on the strength of its writing, and a readership that comes straight to the homepage every day. Since 2014 our job has been simple: keep everything else out of the way. The platform, the infrastructure, subscriptions and advertising run quietly in the background, so the team can spend its time on the thing that made it matter: the content. Lately that has meant new tools for both sides of the page: a newsroom that sees its readers live, and a comments section built for one of the most active communities on the web.',
+      stats: [
+        ['340M', 'page views a quarter'],
+        ['2.4M', 'followers across channels'],
+        ['81%', 'of readers come straight to the site, not via search or social'],
+        ['10+ min', 'average visit'],
+      ],
+      source: 'ZeroHedge’s audience, from its 2025–26 media kit',
+      blocks: [
+        ['A platform that keeps up with the news', 'When markets move, readers arrive all at once. The site publishes the moment a story is ready and stays fast under the surge, with a Drupal 11 back end, a Next.js front end and a live preview of every change, so nothing ever surprises the newsroom.', ['Drupal 11', 'Next.js', 'Redis', 'Varnish']],
+        ['Infrastructure nobody has to think about', 'Over a decade of keeping the site up through its biggest days, from AWS to Google Kubernetes Engine, with edge caching and around-the-clock monitoring. The best compliment we get is that the writers never have to notice it.', ['GKE', 'Helm', 'VCL', 'Uptime monitoring']],
+        ['A newsroom that sees its readers live', 'A live view of who is reading what, right now: viewer counts on every story as they climb, which storylines are pulling readers in, and what subscribers and the public each gravitate to. Editors see what is landing while it is still news and decide what to publish next on evidence, not hunches.', ['Live viewer counts', 'ClickHouse', 'Real-time analytics']],
+        ['Comments, rebuilt for this crowd', 'A new commenting system to replace the old one, with nearly 50 million comments carried over. Threads update live on every article. AI reads each comment as it arrives, so readers can jump to the arguments, the data and the first-hand accounts, and a "Where the comments land" panel shows the claims in the story people are debating, how many back each side and the strongest comment for each. Around it: replies and mentions in one place, the busiest discussions right now, flair for long-time commenters and weekly streaks, direct messages, a notification bell with push to the iPhone app, and moderation tools that catch the worst before anyone sees it.', ['Cloudflare Workers', 'Durable Objects', 'Postgres', 'Claude']],
+        ['Premium & Professional', 'In December 2020 the site opened paid tiers to its most loyal readers: the archive, premium comments, a private X account and partner research, plus a Professional tier with hedge-fund letters and bank reports. We built the machinery behind it and keep refining it (onboarding, Apple Pay and Google Pay, a shorter checkout) so subscribing is as easy as reading.', ['Stripe', 'Firebase', 'CRM', 'Apple / Google Pay']],
+        ['Advertising & partnerships', 'We run the programmatic stack and sell sponsorships and strategic partnerships with prediction markets, bullion dealers, fintech and crypto brands, often built right into the homepage, like live-updating prediction market widgets that sit alongside the coverage. The business side runs smoothly, so the team can stay focused on the writing.', ['Google Ad Manager', 'Prebid', 'Index Exchange', 'Direct sales']],
+        ['Data behind the decisions', 'Analysis that gives the team a clear, honest view of the business: how well each subscription offer converts, where and why readers churn, and which kinds of coverage (markets and finance versus geopolitics) bring in new subscribers and grow reach and engagement. The editorial calls stay theirs; we just make the numbers easy to see.', ['Churn analysis', 'Subscription analytics', 'Content performance']],
+        ['Debates, store & reader support', 'We help run Debates, the Shopify store and the reader support desk behind the site’s Contact Us link: small things that add up to a lot of time given back to the newsroom.', ['Shopify', 'Service desk']],
+      ],
+      timeline: [['2014', 'We take on the tech so the team can focus on writing'], ['Dec 2020', 'Premium & Professional open to readers'], ['Jan 2021', '~3,000 readers subscribe in the first month'], ['May 2026', 'Drupal 11 upgrade, invisible to readers'], ['Dec 2026', 'The new comments system goes live'], ['Coming soon', 'Premium conversions traced to the article']],
+      speed: ['~3,000', 'readers subscribed in the first month, which shows how much the audience values the writing'],
+      corner: ['Every subscription, traced to the story that earned it', 'Coming soon to the newsroom: each Premium conversion followed back through the paywall to the article that created it, so the team can see exactly which coverage turns readers into subscribers, and write more of it.'],
+      quotes: [],
+    },
+    {
+      id: 'columbia', name: 'Columbia Business School', sector: 'Higher education', since: 2015,
+      caps: ['Development', 'Commerce', 'Hosting & uptime'],
+      tagline: 'A decade inside a business school.',
+      lede: 'We started with modules and marketing analytics across the school’s degree programs. Today we build, host and run Executive Education’s entire digital storefront.',
+      stats: [
+        ['11 yrs', 'working with the school'],
+        ['7.35M', 'Google search impressions in a single month (Feb 2026)'],
+      ],
+      source: 'Google Search Console, Executive Education site',
+      blocks: [
+        ['Degree programs', 'Drupal work for the school’s main site, admissions events synced from Slate, tag management and analytics for the Executive MBA programs, and a Next.js course catalog fed by the school’s scheduling system.', ['Drupal', 'Slate', 'Tag Manager', 'Next.js', 'Coursedog']],
+        ['Executive Education platform', 'A relaunched site on a headless Drupal 10 back end with a Next.js front end, hosted and run by us on Google Cloud.', ['Drupal 10', 'Next.js', 'GKE']],
+        ['Commerce & accounts', 'Program checkout with payments and discount codes, invoicing, and a My Account area that signs in with Columbia’s own university login.', ['Cybersource', 'University single sign-on']],
+        ['Salesforce at the center', 'Every enrollment, payment and lead lands in Salesforce, giving the team’s learning specialists one view of each participant and unified reporting. The site refreshes itself when Salesforce changes.', ['Salesforce', 'Pardot']],
+        ['Across the school', 'Executive Education programs now appear on faculty profiles across CBS sites through an API, and Alumni Edge runs on the same back end.', ['Programs API', 'Alumni Edge']],
+      ],
+      timeline: [['2015', 'Drupal & analytics across degree programs'], ['2018', 'Executive Education discovery on-site'], ['2021', 'Executive Education relaunch'], ['2024', 'New pre-program forms ship']],
+      speed: ['1 platform', 'powering two storefronts: Executive Education and Alumni Edge'],
+      corner: ['Programs that show up wherever faculty do', 'Instead of waiting for people to find the program catalog, we pushed it out: Executive Education programs now appear on faculty profiles across the school’s sites, straight from one API.'],
+      quotes: [
+        ['Favish has been a key partner in our website development efforts, supporting everything from hosting to full-stack development. I couldn’t think of a better Drupal expert.', 'Director, Technology & Innovation, Executive Education'],
+        ['The new experience provides significant improvement and efficiencies for the business admins and our customers.', 'Director, Technology & Innovation, on the new pre-program forms'],
+      ],
+    },
+    {
+      id: 'american-tower', name: 'American Tower', sector: 'Telecom infrastructure', since: 2018,
+      caps: ['Development', 'Hosting & uptime', 'AI & automation'],
+      tagline: 'One portal for a workforce on six continents.',
+      lede: 'With American Tower’s Global Communications team, we designed, built and run its global employee portal: multilingual, region by region, and on our own infrastructure.',
+      stats: [
+        ['25', 'countries American Tower operates in'],
+        ['100%', 'global uptime on our monitoring console (Nov 2022)'],
+        ['8 yrs', 'designing, building and running it'],
+      ],
+      source: 'American Tower public site; Favish monitoring',
+      blocks: [
+        ['Employee portal', 'A multilingual Drupal portal, rolled out region by region, with translation workflows built in.', ['Drupal', 'Multilingual']],
+        ['Tools', 'An image library with its own CMS and API, and an awards-nominations module.', ['Custom modules', 'API']],
+        ['Analytics', 'Page-view dashboards on BigQuery so Global Communications can see what lands.', ['BigQuery', 'Dashboards']],
+        ['Hosting & DevOps', 'Hosted on Google Cloud since 2020, with CI/CD, global uptime monitoring and security scanning. In 2026 we moved it onto our own cluster.', ['GKE', 'CircleCI', 'Security scanning']],
+        ['Future of work', 'In 2020 we prototyped a virtual office on Microsoft Teams and the Microsoft Graph API.', ['Microsoft Teams', 'MS Graph']],
+      ],
+      timeline: [['Sep 2018', 'First prototype'], ['Apr 2020', 'Portal passes acceptance testing'], ['2020–', 'Weekly maintenance releases'], ['Jul 2026', 'Moved onto our cluster']],
+      speed: ['Weekly', 'maintenance releases since 2020'],
+      corner: ['Ask AI, inside the portal', 'We prototyped an AI assistant inside the portal that answers employees’ questions from the company’s own content, so they stop hunting through menus.'],
+      quotes: [],
+    },
+  ];
+  const COUNTRIES = [
+    ['🇺🇸', 'United States', '1'], ['🇨🇦', 'Canada', '1'], ['🇲🇽', 'Mexico', '52'], ['🇬🇧', 'United Kingdom', '44'], ['🇮🇪', 'Ireland', '353'],
+    ['🇫🇷', 'France', '33'], ['🇩🇪', 'Germany', '49'], ['🇪🇸', 'Spain', '34'], ['🇮🇹', 'Italy', '39'], ['🇳🇱', 'Netherlands', '31'],
+    ['🇧🇪', 'Belgium', '32'], ['🇨🇭', 'Switzerland', '41'], ['🇦🇹', 'Austria', '43'], ['🇸🇪', 'Sweden', '46'], ['🇳🇴', 'Norway', '47'],
+    ['🇩🇰', 'Denmark', '45'], ['🇫🇮', 'Finland', '358'], ['🇵🇱', 'Poland', '48'], ['🇵🇹', 'Portugal', '351'], ['🇮🇸', 'Iceland', '354'],
+    ['🇮🇱', 'Israel', '972'], ['🇦🇪', 'United Arab Emirates', '971'], ['🇮🇳', 'India', '91'], ['🇸🇬', 'Singapore', '65'], ['🇯🇵', 'Japan', '81'],
+    ['🇰🇷', 'South Korea', '82'], ['🇭🇰', 'Hong Kong', '852'], ['🇨🇳', 'China', '86'], ['🇦🇺', 'Australia', '61'], ['🇳🇿', 'New Zealand', '64'],
+    ['🇧🇷', 'Brazil', '55'], ['🇦🇷', 'Argentina', '54'], ['🇨🇴', 'Colombia', '57'], ['🇨🇱', 'Chile', '56'], ['🇿🇦', 'South Africa', '27'],
+  ];
+  const SERVICES = [
+    { key: 'development', h: 'Web development', tag: 'The ambitious version, shipped in weeks.',
+      body: 'Headless Drupal, Next.js, Shopify and custom CMSs, all the way to live experiences: a travel passport, a training game and a sky full of lights for an airline. Plus AI built into real workflows: voice agents on real phone lines, vision AI reading real mail, and editors that draft their own pages.',
+      gets: ['Sites, platforms and CMSs your team enjoys using', 'AI in real workflows: phone agents, vision AI, pages that draft themselves', 'Live experiences, games and employee apps', 'Design systems and migrations that leave nothing behind'],
+      proof: ['7 months', 'from kickoff to Kirksey’s new site and AI-drafting CMS, on a date guaranteed in the contract'], ids: ['alaska-airlines', 'kirksey', 'kitco', 'magnilife', 'columbia', 'american-tower'], cta: 'Talk about what you want to build' },
+    { key: 'revenue', h: 'Ad & subscription management', tag: 'Your audience is the asset. We make it pay.',
+      body: 'For publishers, we run the whole revenue side: the programmatic stack, ad ops, direct sales and strategic partnerships, plus the paid tiers, paywalls, checkout, onboarding and retention behind recurring revenue. Because we run ads for a whole group of publishers, including Kitco, The Wealth Advisor, Wall Street Oasis, Real Vision and ZeroHedge, each one gets the reach of a shared network of advertising partners. Publishers keep the audience; we make it pay.',
+      gets: ['Programmatic stack and header bidding, tuned every day', 'Ad ops, trafficking and yield, handled', 'A shared network of advertising partners across our publishers', 'Direct sales, sponsorships and partnerships built into the page', 'Tiers, paywalls and a short checkout with Apple Pay and Google Pay', 'Onboarding, retention and churn analysis'],
+      proof: ['1.6B+', 'page views a year across the publishers we run advertising for'], proof2: ['~3,000', 'readers subscribed in the first month of a publisher’s new paid tiers'], ids: ['kitco', 'zerohedge'], cta: 'Talk about your revenue' },
+    { key: 'data', h: 'Data science', tag: 'Spend where it sells. Publish what grows.',
+      body: 'Media-mix models, forecasting and pricing across print, TV, streaming, Amazon and search; subscription churn and conversion analysis; and which content actually grows an audience. The decisions behind your properties and your store run on evidence.',
+      gets: ['Media-mix modeling across print, TV, streaming and online', 'Forecasting and pricing by product and time slot', 'Subscription conversion and churn analysis', 'Content performance that shows what grows an audience'],
+      proof: ['5', 'media channels modeled for MagniLife, from print to streaming'], ids: ['magnilife', 'alaska-airlines', 'zerohedge'], cta: 'Talk about your data' },
+    { key: 'hosting', h: 'Hosting, maintenance & uptime', tag: 'We run what we build, so it’s up when it matters most.',
+      body: 'We host what we build: Kubernetes on Google Cloud, edge caching, security, weekly releases and around-the-clock monitoring for sites that get hit hardest exactly when the news breaks.',
+      gets: ['Kubernetes on Google Cloud with edge caching', 'Around-the-clock monitoring and security scanning', 'Weekly releases and upgrades nobody notices', 'Headroom for the day the news breaks'],
+      proof: ['277.9M', 'Kitco page views in 2025, served fast through every move in gold'], ids: ['kitco', 'kirksey', 'columbia', 'american-tower'], also: ['Page Southerland Page', 'City of Austin'], cta: 'Talk about hosting' },
+  ];
+
+
+  // ================= Generated imagery =================
+  // Each client gets an animated "plate": an abstract illustration of the work, drawn in the site's dotted language
+  // and tinted with an accent evocative of the client's brand. No external images, so nothing to license.
+  const ART = {
+    'alaska-airlines': { accent: [72, 168, 214], accent2: [1, 66, 106], caption: 'Live · One Team lights' },
+    'kirksey':         { accent: [236, 64, 72], accent2: [150, 150, 150], caption: 'Stylized editor · add, swap, remove' },
+    'kitco':           { accent: [226, 182, 72], accent2: [120, 90, 30], caption: 'Generated study · the price of gold, live' },
+    'magnilife':       { accent: [150, 200, 170], accent2: [240, 190, 150], caption: 'Stylized dashboard · spend in, sales out, by channel' },
+    'zerohedge':       { accent: [236, 232, 222], accent2: [214, 72, 60], caption: 'Stylized newsroom · a story taking off, live' },
+    'columbia':        { accent: [185, 217, 235], accent2: [60, 100, 160], caption: 'Generated study · one record at the center' },
+    'american-tower':  { accent: [96, 156, 230], accent2: [30, 70, 130], caption: 'Stylized portal · one story, every market, every language' },
+    'studio':          { accent: [242, 240, 234], accent2: [150, 150, 150], caption: 'Generated study · everything we run, at once' },
+  };
+  const LOGO_BASE = document.documentElement.dataset.logoBase || 'img/logos/';
+  const TALL = new Set(['alaska-airlines', 'american-tower']);   // stacked marks need more height to read
+  const logoImg = (id, cls) => `<img class="${cls}${TALL.has(id) ? ' tall' : ''}" src="${LOGO_BASE}${id}.png" alt="${esc(caseById[id].name)} logo" loading="lazy">`;
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function dotLine(ctx, x1, y1, x2, y2, gap, r) {
+    const len = Math.hypot(x2 - x1, y2 - y1); if (!len) return;
+    for (let q = 0; q <= len; q += gap) ctx.fillRect(x1 + (x2 - x1) * q / len - r / 2, y1 + (y2 - y1) * q / len - r / 2, r, r);
+  }
+  function dotGrid(ctx, w, h, step, a) {
+    ctx.fillStyle = `rgba(242,240,234,${a})`;
+    for (let y = step / 2; y < h; y += step) for (let x = step / 2; x < w; x += step) ctx.fillRect(x - .6, y - .6, 1.2, 1.2);
+  }
+
+  // ================= Alaska: One Team lights =================
+  // A light, 2D-canvas version of the drone-light show we built for Alaska Airlines' Universal Studios event.
+  // The flock cycles through the show's scenes (shared values, the route network, the tails, One Team),
+  // scatters around the cursor, and spells any word a visitor types.
+  const FLOCK = {
+    VALUES: [['Own safety', [95, 206, 236]], ['Do the right thing', [204, 232, 140]], ['Be caring and kind', [244, 150, 212]], ['Deliver performance', [186, 184, 252]]],
+    SCENES: [['values', 9], ['routes', 14], ['alaska', 8], ['together', 9]],
+    // [code, lon, lat]: Alaska + Hawaiian network, enough to read as the map
+    ptr: { x: -1e4, y: -1e4, on: false }, word: null, wordUntil: 0, imgs: null, cache: {},
+  };
+  (function loadTails() {
+    const t = window.ALASKA_TAILS; if (!t) return;
+    FLOCK.imgs = {}; for (const k of ['as', 'ha']) { const im = new Image(); im.src = t[k]; FLOCK.imgs[k] = im; }
+  })();
+  // The route map, as in the show: a globe centred on the Pacific, land drawn by the lights themselves
+  // (coastlines plus a scatter over the interior), the islands drawn larger than life, and traffic flying both airlines' routes.
+  FLOCK.globe = () => {
+    if (FLOCK.G !== undefined) return FLOCK.G;
+    const D = window.ALASKA_ROUTES; if (!D) return (FLOCK.G = null);
+    const R2D = 180 / Math.PI, vec = (lat, lon) => { const a = lat / R2D, b = lon / R2D; return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)]; };
+    const box = D.LAND.map(p => { const b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < p.length; i += 2) { b[0] = Math.min(b[0], p[i]); b[2] = Math.max(b[2], p[i]); b[1] = Math.min(b[1], p[i + 1]); b[3] = Math.max(b[3], p[i + 1]); } return b; });
+    const onLand = (lon, lat) => { for (let n = 0; n < D.LAND.length; n++) { const b = box[n], p = D.LAND[n]; if (lat < b[1] || lat > b[3] || lon < b[0] || lon > b[2]) continue; let inside = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > lat) !== (p[j + 1] > lat) && lon < (p[j] - p[i]) * (lat - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) inside = !inside; if (inside) return true; } return false; };
+    const r = rng(23), coast = [], inland = [];
+    // coast: points spaced evenly along every coastline
+    const segs = []; let len = 0;
+    for (const p of D.LAND) for (let i = 0; i < p.length; i += 2) { const x0 = p[i], y0 = p[i + 1], x1 = p[(i + 2) % p.length], y1 = p[(i + 3) % p.length]; if (Math.abs(x1 - x0) > 180) continue; const L = Math.hypot((x1 - x0) * Math.cos((y0 + y1) / 2 / R2D), y1 - y0); segs.push([x0, y0, x1, y1, L]); len += L; }
+    const step = len / 7000; let acc = r() * step;
+    for (const [x0, y0, x1, y1, L] of segs) { for (; acc < L; acc += step) coast.push(vec(y0 + (y1 - y0) * acc / L, x0 + (x1 - x0) * acc / L)); acc -= L; }
+    for (let i = 0, total = 16000; i < total; i++) { const z = 1 - 2 * (i + .5) / total, lat = Math.asin(z) * R2D + (r() - .5) * 2, lon = ((i * 137.50776405) % 360) - 180 + (r() - .5) * 2; if (lat > -60 && onLand(lon, lat)) inland.push(vec(lat, lon)); }
+    const isles = []; for (const [la, lo, k, sp] of D.ISLES) for (let j = 0; j < k * 3; j++) { const a = r() * 6.283, rr = Math.sqrt(r()) * sp * .1; isles.push(vec(la + Math.sin(a) * rr, lo + Math.cos(a) * rr)); }
+    const codes = Object.keys(D.AIRPORTS), cv = codes.map(c => vec(D.AIRPORTS[c][0], D.AIRPORTS[c][1])), cw = codes.map(c => D.AIRPORTS[c][2]), adj = codes.map(() => []), routes = [], seen = {};
+    for (const [own, from, list] of D.ROUTE_LISTS) { const a = codes.indexOf(from); for (const c of list.split(' ')) {
+      const b = codes.indexOf(c), id = Math.min(a, b) + '-' + Math.max(a, b); if (b < 0 || seen[id]) continue; seen[id] = 1;
+      const va = cv[a], vb = cv[b], om = Math.acos(Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]))), so = Math.sin(om) || 1, V = [];
+      for (let k = 0; k < 40; k++) { const u = k / 39, fa = Math.sin((1 - u) * om) / so, fb = Math.sin(u * om) / so; V.push([fa * va[0] + fb * vb[0], fa * va[1] + fb * vb[1], fa * va[2] + fb * vb[2]]); }
+      adj[a].push(routes.length); adj[b].push(routes.length); routes.push({ a, b, own, V, ang: Math.max(3, om * R2D) });
+    } }
+    const shuffle = A => { for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };
+    // keep only what faces the camera, so every land light is one you can see
+    const c0 = vec(D.GEO.lat0, D.GEO.lon0), lim = Math.cos(100 / R2D), facing = v => v[0] * c0[0] + v[1] * c0[1] + v[2] * c0[2] > lim;
+    return (FLOCK.G = { geo: D.GEO, coast: shuffle(coast.filter(facing)), inland: shuffle(inland.filter(facing)), isles, codes, cv, cw, adj, routes, rgb: D.ROUTE_RGB.map(c => c.map(v => Math.round(v * 255))) });
+  };
+  // camera: which point faces us and how big the globe is; the far side squeezes toward the rim like a real globe's edge
+  FLOCK.cam = (G, w, h, t) => {
+    const R2D = 180 / Math.PI, lat0 = G.geo.lat0 + Math.sin(t * .05) * 2, lon0 = G.geo.lon0 + Math.sin(t * .07) * 5, p = lat0 / R2D, l = lon0 / R2D;
+    const c = [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+    return { cx: w / 2, cy: h * .5, R: Math.min(h * .47, w * .3), k: 90 / G.geo.dmax, c, e: [-Math.sin(l), Math.cos(l), 0], n: [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)] };
+  };
+  FLOCK.proj = (C, v, out) => {
+    const cd = v[0] * C.c[0] + v[1] * C.c[1] + v[2] * C.c[2], ex = v[0] * C.e[0] + v[1] * C.e[1] + v[2] * C.e[2], ny = v[0] * C.n[0] + v[1] * C.n[1] + v[2] * C.n[2], s = Math.hypot(ex, ny) || 1e-9;
+    const q = Math.acos(Math.max(-1, Math.min(1, cd))) * C.k, rr = C.R * (q >= 1.5708 ? 1 : Math.sin(q));
+    out[0] = C.cx + rr * ex / s; out[1] = C.cy - rr * ny / s; out[2] = q >= 1.5708 ? 0 : q > 1.38 ? (1.5708 - q) / .1908 : 1; return out;
+  };
+  FLOCK.hop = (p, G, city) => { const L = G.adj[city], ri = L[Math.floor(Math.random() * L.length)], Rt = G.routes[ri]; p.rt = ri; p.dir = Rt.a === city ? 1 : -1; p.u = Rt.a === city ? 0 : 1; p.tc = G.rgb[Rt.own === 2 ? (Math.random() < .5 ? 0 : 1) : Rt.own].slice(); };
+  // sample n points (with colours) from whatever is drawn on an offscreen canvas
+  FLOCK.sample = (draw, w, h, n) => {
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    const x = c.getContext('2d'); draw(x, c.width, c.height);
+    let d; try { d = x.getImageData(0, 0, c.width, c.height).data; } catch (e) { return []; }
+    let area = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 120) area += 4;
+    if (!area) return [];
+    const step = Math.max(1, Math.sqrt(area / n)), out = [];
+    for (let y = step / 2; y < c.height; y += step) for (let xx = step / 2; xx < c.width; xx += step) {
+      const jx = xx + (Math.random() - .5) * step * .6, jy = y + (Math.random() - .5) * step * .6;
+      const k = ((Math.round(jy) * c.width) + Math.round(jx)) * 4; if (d[k + 3] > 120) {
+        let r = d[k], g = d[k + 1], b = d[k + 2]; const m = Math.max(r, g, b);
+        if (m < 90) { r = r * .4 + 80; g = g * .4 + 120; b = b * .4 + 170; }   // lift the darkest navy so it still reads as light
+        out.push([jx, jy, [r, g, b]]);
+      }
+    }
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out.slice(0, n);
+  };
+  FLOCK.targets = (key, w, h, n) => {
+    const id = `${key}|${w}|${h}|${n}`; if (FLOCK.cache[id]) return FLOCK.cache[id];
+    let pts = [];
+    const font = px => `500 ${px}px Jost, Futura, sans-serif`;
+    const tail = (x, k, cx, cy, s) => { const im = FLOCK.imgs && FLOCK.imgs[k]; if (im && im.complete && im.naturalWidth) x.drawImage(im, cx - 428 * s, cy - 415 * s, 856 * s, 830 * s); };
+    if (key === 'alaska') pts = FLOCK.sample((x, W, H) => tail(x, 'as', W / 2, H * .5, H * .82 / 830), w, h, n);
+    else if (key === 'together') pts = FLOCK.sample((x, W, H) => {
+      const s = H * .62 / 830; tail(x, 'as', W / 2 - 330 * s, H * .4, s); tail(x, 'ha', W / 2 + 330 * s, H * .4, s);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font(Math.round(H * .14)); x.fillText('ONE TEAM', W / 2, H * .84);
+    }, w, h, n);
+    else if (key.startsWith('word:')) pts = FLOCK.sample((x, W, H) => {
+      const t = key.slice(5); let px = H * .42; x.font = font(px); const tw = x.measureText(t).width; if (tw > W * .86) px *= W * .86 / tw;
+      x.font = font(Math.round(px)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(t, W / 2, H * .48);
+    }, w, h, n).map((p, i) => [p[0], p[1], FLOCK.VALUES[i % 4][1]]);
+    FLOCK.cache[id] = pts; return pts;
+  };
+  const gauss2 = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * .87;
+  FLOCK.say = text => {
+    const t = String(text || '').toUpperCase().replace(/[^A-Z0-9 &!?'.-]/g, '').trim().slice(0, 14);
+    if (!t) return false; FLOCK.word = t; FLOCK.wordAt = FLOCK.now || 0; return true;
+  };
+
+  function flockDraw(ctx, w, h, t, st, A) {
+    const small = w < 500;
+    if (!st.p) {
+      const n = Math.round(Math.min(4800, Math.max(500, w * h / (small ? 120 : 160))));
+      const r = rng(31); st.n = n; st.t0 = t; st.last = t; st.scene = -1; st.sceneAt = t;
+      st.p = Array.from({ length: n }, (_, i) => ({ x: r() * w, y: r() * h, vx: 0, vy: 0, tx: 0, ty: 0, c: FLOCK.VALUES[i % 4][1].slice(), tc: FLOCK.VALUES[i % 4][1], v: i % 4, ph: r() * 6.28, d: r(), arc: 0, k: r() }));
+      st.lastWord = null;
+    }
+    const dt = Math.min(.066, Math.max(0, t - st.last)); st.last = t; FLOCK.now = t;
+    const P = st.p, n = st.n;
+
+    // scene clock: a typed word interrupts the loop for a while, then the show resumes
+    const wordLive = FLOCK.word && !small && t - FLOCK.wordAt < 7;
+    if (FLOCK.word && FLOCK.word !== st.lastWord && wordLive) { st.lastWord = FLOCK.word; st.mode = 'word:' + FLOCK.word; st.modeAt = t; st.retarget = true; }
+    if (!wordLive) {
+      if (st.mode && st.mode.startsWith('word:')) { st.lastWord = null; FLOCK.word = null; st.scene = -1; }
+      let cur = Math.max(0, st.scene);
+      if (st.scene < 0 || t - st.sceneAt > FLOCK.SCENES[cur][1]) { st.scene = st.scene < 0 ? 0 : (cur + 1) % FLOCK.SCENES.length; st.sceneAt = t; st.mode = FLOCK.SCENES[st.scene][0]; st.modeAt = t; st.retarget = true; }
+    }
+    const mode = st.mode, age = t - st.modeAt;
+    if (FLOCK.cap && st === FLOCK.plateSt) {
+      const label = mode.startsWith('word:') ? `Live · your word, in lights` : { values: 'Live · four values, four flocks', routes: 'Live · one network', alaska: 'Live · the Alaska tail', together: 'Live · One Team' }[mode];
+      if (FLOCK.cap.textContent !== label) FLOCK.cap.textContent = label;
+    }
+
+    // targets for formations
+    if (st.retarget) {
+      st.retarget = false;
+      if (mode === 'alaska' || mode === 'together' || mode.startsWith('word:')) {
+        const T = FLOCK.targets(mode, w, h, n);
+        P.forEach((p, i) => { if (i < T.length) { p.tx = T[i][0]; p.ty = T[i][1]; p.tc = T[i][2]; p.free = false; } else { p.free = true; p.tc = FLOCK.VALUES[p.v][1]; } });
+      } else if (mode === 'routes') {
+        const G = FLOCK.globe();
+        if (!G) P.forEach(p => { p.free = true; p.tc = FLOCK.VALUES[p.v][1]; });
+        else {
+          // a quarter of the lights draw the coasts, a sixth the land, some gather at the airports, the rest fly
+          const nC = Math.min(G.coast.length, Math.round(n * .36)), nL = Math.min(G.inland.length, Math.round(n * .2)), nI = G.isles.length, sumW = G.cw.reduce((a, b) => a + b, 0), nCity = Math.round(n * .08);
+          const cityOf = []; G.cw.forEach((cw, ci) => { for (let j = 0, k = Math.max(2, Math.round(nCity * cw / sumW)); j < k; j++) cityOf.push(ci); });
+          P.forEach((p, i) => {
+            p.free = false; p.rt = -1; p.gv = null; p.ox = p.oy = 0; p.al = 1;
+            if (i < nC) { p.gv = G.coast[i]; p.tc = [143, 189, 250]; p.al = .75; }
+            else if (i < nC + nL) { p.gv = G.inland[i - nC]; p.tc = [128, 168, 230]; p.al = .42; }
+            else if (i < nC + nL + nI) { p.gv = G.isles[i - nC - nL]; p.tc = [160, 230, 250]; p.al = .9; }
+            else if (i < nC + nL + nI + cityOf.length) { const ci = cityOf[i - nC - nL - nI]; p.gv = G.cv[ci]; const sp = (.8 + G.cw[ci] * .75) * Math.min(w, h) / 900; p.ox = gauss2() * sp * 2.2; p.oy = gauss2() * sp * 2.2; p.tc = [255, 250, 235]; }
+            else { const ri = Math.floor(Math.random() * G.routes.length), Rt = G.routes[ri]; p.rt = ri; p.u = Math.random(); p.dir = Math.random() < .5 ? 1 : -1; p.tc = G.rgb[Rt.own === 2 ? (Math.random() < .5 ? 0 : 1) : Rt.own].slice(); }
+          });
+        }
+      } else P.forEach(p => { p.free = false; p.tc = FLOCK.VALUES[p.v][1]; });
+      if (mode !== 'routes') P.forEach(p => { p.al = 1; p.rt = -1; p.gv = null; });
+    }
+
+    // leaders for the four value flocks
+    const L = FLOCK.VALUES.map((_, k) => [w * (.16 + .225 * k) + Math.sin(t * .5 + k * 1.7) * w * .035, h * (.44 + (k % 2 ? .05 : -.05)) + Math.cos(t * .63 + k * 2.3) * h * .07]);
+    const G = mode === 'routes' ? FLOCK.globe() : null, C = G && FLOCK.cam(G, w, h, t), pj = [0, 0, 0];
+    const spread = Math.min(w, h) * .17;
+    const ease = Math.min(1, age / 2.4);
+    for (let i = 0; i < n; i++) {
+      const p = P[i]; let gx, gy, stiff = 2.2;
+      if (mode === 'values' || p.free) {
+        const [lx, ly] = p.free ? [w / 2 + Math.sin(t * .2 + p.ph) * w * .45, h / 2 + Math.cos(t * .17 + p.ph * 1.3) * h * .45] : L[p.v];
+        const a = p.ph + t * (.35 + p.d * .5) * (p.v % 2 ? 1 : -1), rr = spread * (.08 + Math.pow(p.d, 1.4) * .92) * (p.free ? .6 : 1);
+        gx = lx + Math.cos(a) * rr * 1.2 + Math.sin(t * 1.1 + p.ph * 3) * rr * .4;
+        gy = ly + Math.sin(a) * rr * .7 + Math.cos(t * .9 + p.ph * 2) * rr * .35; stiff = p.free ? .6 : 1.3;
+      } else if (G) {
+        if (p.rt >= 0) {
+          let Rt = G.routes[p.rt]; p.u += p.dir * dt * 7 / Rt.ang * (.7 + p.d * .6);
+          if (p.u > 1 || p.u < 0) { FLOCK.hop(p, G, p.u > 1 ? Rt.b : Rt.a); Rt = G.routes[p.rt]; }
+          const f = Math.max(0, Math.min(.9999, p.u)) * 39, k0 = Math.floor(f), fr = f - k0, a0 = Rt.V[k0], a1 = Rt.V[k0 + 1];
+          FLOCK.proj(C, [a0[0] + (a1[0] - a0[0]) * fr, a0[1] + (a1[1] - a0[1]) * fr, a0[2] + (a1[2] - a0[2]) * fr], pj); stiff = 5;
+        } else { FLOCK.proj(C, p.gv, pj); pj[0] += p.ox; pj[1] += p.oy; stiff = 1.4 + 3.2 * Math.max(0, ease - p.d * .35); }
+        gx = pj[0]; gy = pj[1]; p.vis = pj[2];
+      } else { gx = p.tx + Math.sin(t * 1.3 + p.ph) * 1.1; gy = p.ty + Math.cos(t * 1.1 + p.ph) * 1.1; stiff = 1.2 + 3.4 * Math.max(0, ease - p.d * .35); }
+      // spring toward the goal, damped, with a little turbulence so it reads as a flock and not a tween
+      let ax = (gx - p.x) * stiff * stiff, ay = (gy - p.y) * stiff * stiff;
+      ax += Math.sin(p.y * .012 + t * .9 + p.ph) * 26; ay += Math.cos(p.x * .011 - t * .8) * 22;
+      const dx = p.x - FLOCK.ptr.x, dy = p.y - FLOCK.ptr.y, d2 = dx * dx + dy * dy, R2 = 90 * 90;
+      if (st === FLOCK.plateSt && d2 < R2) { const f = (1 - d2 / R2) * 5200 / (Math.sqrt(d2) + 8); ax += dx * f; ay += dy * f; }
+      p.vx = (p.vx + ax * dt) * Math.pow(.06, dt); p.vy = (p.vy + ay * dt) * Math.pow(.06, dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const ck = Math.min(1, dt * 2.5); for (let j = 0; j < 3; j++) p.c[j] += (p.tc[j] - p.c[j]) * ck;
+    }
+
+    // sky + stars
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05070d');
+    g.addColorStop(1, mode === 'together' ? 'rgb(34,22,70)' : 'rgb(8,30,58)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    if (!st.stars || st.stars.w !== w) { const r = rng(4); st.stars = Array.from({ length: Math.round(w * h / 2600) }, () => [r() * w, r() * h * .8, r()]); st.stars.w = w; }
+    for (const [x, y, b] of st.stars) { ctx.fillStyle = `rgba(220,230,255,${(.15 + .35 * b * (.6 + .4 * Math.sin(t * 1.3 + b * 40))).toFixed(3)})`; ctx.fillRect(x, y, 1.1, 1.1); }
+
+    // routes: the big airports named
+    if (G && !small) {
+      const vis = Math.min(1, Math.max(0, age - 2) / 2);
+      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace'; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(242,240,234,${(vis * .6).toFixed(3)})`;
+      G.codes.forEach((c, ci) => { if (!['SEA', 'ANC', 'HNL', 'LAX'].includes(c)) return; FLOCK.proj(C, G.cv[ci], pj); if (pj[2] > .5) ctx.fillText(c, pj[0] + 9, pj[1] - 7); });
+    }
+
+    // the lights: a short streak in the direction of travel plus a bright core
+    ctx.globalCompositeOperation = 'lighter';
+    const formed = mode === 'alaska' || mode === 'together' || mode.startsWith('word:'), sz = (small ? 1.3 : 1.7) * (formed ? 1.3 : 1);
+    for (let i = 0; i < n; i++) {
+      const p = P[i], sp = Math.hypot(p.vx, p.vy), a = ((formed && !p.free ? .78 : .55) + .22 * Math.sin(t * 2 + p.ph)) * (p.al ?? 1) * (G && p.vis !== undefined ? p.vis : 1);
+      if (a < .02) continue;
+      ctx.fillStyle = `rgba(${p.c[0] | 0},${p.c[1] | 0},${p.c[2] | 0},${a.toFixed(2)})`;
+      if (sp > 40) { const k = Math.min(.05, 6 / sp); ctx.fillRect(Math.min(p.x, p.x - p.vx * k), p.y - .5, Math.abs(p.vx * k) + 1, 1); }
+      ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // value labels under the four flocks
+    if (mode === 'values' && !small) {
+      const vis = Math.min(1, age / 1.5) * Math.min(1, (FLOCK.SCENES[0][1] - age) / 1);
+      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      FLOCK.VALUES.forEach(([lab, c], k) => { ctx.fillStyle = `rgba(${c},${(.85 * Math.max(0, vis)).toFixed(3)})`; ctx.fillText(lab.toUpperCase(), w * (.16 + .225 * k), h * .84); });
+      ctx.textAlign = 'start';
+    }
+  }
+
+  const GEN = {
+    'alaska-airlines'(ctx, w, h, t, st, A) { flockDraw(ctx, w, h, t, st, A); },
+    // Kirksey: a stylized take on the block editor: add a block from the dashed bar, swap a block's mode, remove one, publish
+    'kirksey'(ctx, w, h, t, st, A) {
+      const small = w < 520, L = 22, tau = t % L, mono = s => `500 ${s}px "Geist Mono", ui-monospace, monospace`;
+      const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), seg = (a, b) => ease((tau - a) / (b - a));
+      const red = A.accent, ink = a => `rgba(242,240,234,${a})`;
+      ctx.globalAlpha = Math.max(0, Math.min(1, tau / .6, (L - tau) / .6));
+      dotGrid(ctx, w, h, 22, .05);
+      const add = seg(5, 6.2), mode = seg(9.3, 10.3), rem = seg(13.7, 14.7);
+      const pad = small ? 12 : 22, top = small ? 30 : 58, bot = small ? 12 : 26, railW = small ? 0 : Math.min(190, w * .19);
+      const px0 = pad + railW + (small ? 0 : 20), px1 = w - pad, pw = px1 - px0, gap = small ? 9 : 16;
+      const unit = (h - top - bot - gap * 4);
+      const defs = [['hero', 'Hero', .28, 1], ['facts', 'Facts & figures', .17, add], ['text', 'Content', .14, 1], ['pair', mode > .5 ? 'Content carousel' : 'Card pair', .23, 1], ['media2', 'Double media', .18, 1 - rem]];
+      const lay = {}; let y = top;
+      defs.forEach(([k, name, hh, f]) => { lay[k] = { k, name, x: px0, y, w: pw, full: hh * unit, h: hh * unit * f, f }; y += hh * unit * f + gap * f; });
+      const order = defs.map(d => lay[d[0]]);
+      const hatch = (x, y0, bw, bh, a, tint) => { ctx.fillStyle = tint ? rgba(red, a) : ink(a); for (let yy = y0 + 3; yy < y0 + bh; yy += 6) for (let xx = x + 3 + ((yy - y0) / 6 % 2) * 3; xx < x + bw; xx += 6) ctx.fillRect(xx, yy, 1.4, 1.4); };
+      const card = (x, y0, bw, bh, tint) => { ctx.fillStyle = ink(.04); ctx.fillRect(x, y0, bw, bh); hatch(x, y0, bw, bh * .72, .22, tint); ctx.fillStyle = ink(.7); ctx.fillRect(x + 8, y0 + bh * .8, bw * .55, 4); ctx.fillStyle = ink(.3); ctx.fillRect(x + 8, y0 + bh * .8 + 9, bw * .35, 3); };
+
+      // the cursor's script, on the live layout
+      const hero = lay.hero, barY0 = hero.y + hero.h + gap / 2, cx = px0 + pw / 2;
+      const pk = { w: small ? 150 : 220, rowH: small ? 18 : 26 }; pk.x = cx - pk.w / 2; pk.y = barY0 + 14;
+      const rows = ['Media', 'Text & Media', 'Collections', 'Facts & Figures'];
+      const P = lay.pair, M = lay.media2, chipW = small ? 46 : 64;
+      const pos = {
+        park: [px1 - pw * .18, top + (h - top - bot) * .9], bar: [cx, barY0], row: [pk.x + pk.w * .4, pk.y + (small ? 22 : 30) + 3.5 * pk.rowH],
+        chip: [P.x + P.w - 8 - chipW / 2, P.y + 16], rem: [M.x + M.w - 16, M.y + 16],
+      };
+      const path = [[0, 'park'], [2.3, 'bar'], [2.8, 'bar'], [4.4, 'row'], [5, 'row'], [8.8, 'chip'], [9.4, 'chip'], [11.6, 'chip'], [13.2, 'rem'], [13.8, 'rem'], [15.8, 'park']];
+      let cur = pos.park;
+      for (let n = 0; n < path.length - 1; n++) { const [ta, a] = path[n], [tb, b] = path[n + 1]; if (tau >= ta && tau <= tb) { const e = ease((tau - ta) / (tb - ta)); cur = [pos[a][0] + (pos[b][0] - pos[a][0]) * e, pos[a][1] + (pos[b][1] - pos[a][1]) * e]; } }
+      if (tau > path[path.length - 1][0]) cur = pos.park;
+      const picking = tau > 2.8 && tau < 5.3;
+      const inside = b => !picking && b.f > .5 && cur[0] > b.x && cur[0] < b.x + b.w && cur[1] > b.y && cur[1] < b.y + b.h;
+
+      // blocks
+      for (const b of order) {
+        if (b.h < .5) continue;
+        ctx.save(); ctx.beginPath(); ctx.rect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.clip(); ctx.globalAlpha *= Math.min(1, b.f * 1.6);
+        const { x, w: bw, full: bh } = b, y0 = b.y;
+        if (b.k === 'hero') {
+          ctx.fillStyle = ink(.05); ctx.fillRect(x, y0, bw, bh); hatch(x, y0, bw, bh, .2, false);
+          ctx.fillStyle = rgba(red, .9); ctx.fillRect(x + 14, y0 + bh - (small ? 26 : 40), small ? 18 : 26, 3);
+          ctx.fillStyle = ink(.92); ctx.fillRect(x + 14, y0 + bh - (small ? 18 : 30), bw * .42, small ? 6 : 9); ctx.fillStyle = ink(.4); ctx.fillRect(x + 14, y0 + bh - (small ? 8 : 14), bw * .26, small ? 3 : 4);
+        } else if (b.k === 'text') {
+          ctx.fillStyle = ink(.85); ctx.fillRect(x, y0 + 4, bw * .34, small ? 5 : 7);
+          [.92, .86, .64].forEach((f, q) => { ctx.fillStyle = ink(.28); ctx.fillRect(x, y0 + (small ? 16 : 22) + q * (small ? 8 : 11), bw * f, small ? 3 : 4); });
+        } else if (b.k === 'facts') {
+          ctx.fillStyle = ink(.04); ctx.fillRect(x, y0, bw, bh);
+          const nums = ['72', '1.4M', '35'], fs = Math.round(Math.min(bh * .42, small ? 20 : 34));
+          nums.forEach((nv, q) => { const fx = x + 14 + q * (bw / 3); ctx.font = `500 ${fs}px "Jost", sans-serif`; ctx.fillStyle = rgba(red, .95); ctx.textBaseline = 'alphabetic'; ctx.fillText(nv, fx, y0 + bh * .55); ctx.fillStyle = ink(.35); ctx.fillRect(fx, y0 + bh * .55 + 8, bw / 3 * .55, 3); });
+        } else if (b.k === 'pair') {
+          if (mode < 1) { ctx.save(); ctx.globalAlpha *= 1 - mode; const cw = (bw - 12) / 2; card(x, y0, cw, bh, false); card(x + cw + 12, y0, cw, bh, true); ctx.restore(); }
+          if (mode > 0) {
+            ctx.save(); ctx.globalAlpha *= mode; const cw = bw * .36, step = cw + 10, off = -((Math.max(0, tau - 10.3) * 22) % step);
+            for (let q = -1; q < 4; q++) card(x + off + q * step, y0, cw, bh - 12, q % 2 === 0);
+            for (let q = 0; q < 3; q++) { ctx.fillStyle = q === Math.floor(Math.max(0, tau - 10.3) * 22 / step) % 3 ? ink(.9) : ink(.3); ctx.beginPath(); ctx.arc(x + bw / 2 - 10 + q * 10, y0 + bh - 4, 2, 0, 6.3); ctx.fill(); }
+            ctx.restore();
+          }
+        } else if (b.k === 'media2') {
+          const cw = (bw - 12) / 2; ctx.fillStyle = ink(.05); ctx.fillRect(x, y0, cw, bh); ctx.fillRect(x + cw + 12, y0, cw, bh);
+          hatch(x, y0, cw, bh, .22, true); hatch(x + cw + 12, y0, cw, bh, .2, false);
+        }
+        ctx.restore();
+        // hover outline and the block's own controls
+        const hot = inside(b);
+        if (hot) { ctx.strokeStyle = rgba(red, .9); ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); ctx.setLineDash([]); }
+        if (b.k === 'pair' && (hot || (tau > 6.5 && tau < 12.5))) {
+          ctx.font = mono(small ? 7 : 9); ctx.textBaseline = 'middle';
+          const cy = b.y + 8, chH = small ? 13 : 16, x2 = b.x + b.w - 8 - chipW, x1 = x2 - (small ? 36 : 50);
+          [[x1, 'CARDS', mode < .5], [x2, 'CAROUSEL', mode >= .5]].forEach(([cxp, lab, on], q) => { const cw = q ? chipW : (small ? 34 : 48); ctx.fillStyle = on ? rgba(red, .95) : 'rgba(12,12,13,.85)'; ctx.fillRect(cxp, cy, cw, chH); ctx.strokeStyle = ink(.35); ctx.strokeRect(cxp + .5, cy + .5, cw - 1, chH - 1); ctx.fillStyle = on ? '#fff' : ink(.75); ctx.fillText(lab, cxp + 6, cy + chH / 2 + .5); });
+        }
+        if (b.k === 'media2' && b.f > .3 && (hot || (tau > 11.5 && tau < 14))) {
+          const bx = b.x + b.w - 24, by = b.y + 8; ctx.fillStyle = hot ? rgba(red, .95) : 'rgba(12,12,13,.85)'; ctx.fillRect(bx, by, 16, 16);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(bx + 5, by + 5); ctx.lineTo(bx + 11, by + 11); ctx.moveTo(bx + 11, by + 5); ctx.lineTo(bx + 5, by + 11); ctx.stroke();
+        }
+      }
+
+      // the dashed bars between blocks; the active one grows a + button
+      const shown = order.filter(b => b.f > .3);
+      shown.slice(0, -1).forEach((b, q) => {
+        const by = b.y + b.h + gap * b.f / 2, near = Math.abs(cur[1] - by) < 8 && cur[0] > px0 && cur[0] < px1;
+        const on = (q === 0 && tau > 2 && tau < 5.3) || near;
+        ctx.fillStyle = on ? rgba(red, .9) : ink(.18); dotLine(ctx, px0, by, px1, by, 5, on ? 1.3 : 1);
+        if (on) { ctx.fillStyle = rgba(red, 1); ctx.beginPath(); ctx.arc(cx, by, small ? 7 : 9, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); const r = small ? 3.5 : 4.5; ctx.moveTo(cx - r, by); ctx.lineTo(cx + r, by); ctx.moveTo(cx, by - r); ctx.lineTo(cx, by + r); ctx.stroke(); }
+      });
+
+      // the Add Block picker
+      const pick = tau > 2.8 && tau < 5.3 ? Math.min(1, (tau - 2.8) / .25, (5.3 - tau) / .25) : 0;
+      if (pick > 0) {
+        ctx.save(); ctx.globalAlpha *= pick; const hh = (small ? 22 : 30) + rows.length * pk.rowH + 6;
+        ctx.fillStyle = 'rgba(16,16,17,.96)'; ctx.fillRect(pk.x, pk.y, pk.w, hh); ctx.strokeStyle = ink(.3); ctx.lineWidth = 1; ctx.strokeRect(pk.x + .5, pk.y + .5, pk.w - 1, hh - 1);
+        ctx.font = mono(small ? 7 : 9); ctx.textBaseline = 'middle'; ctx.fillStyle = ink(.5); ctx.fillText('ADD BLOCK', pk.x + 10, pk.y + (small ? 11 : 15));
+        rows.forEach((lab, q) => {
+          const ry = pk.y + (small ? 22 : 30) + q * pk.rowH, hl = q === 3 && tau > 4.2;
+          if (hl) { ctx.fillStyle = rgba(red, .18); ctx.fillRect(pk.x + 4, ry, pk.w - 8, pk.rowH - 2); }
+          ctx.fillStyle = hl ? rgba(red, 1) : ink(.35); ctx.fillRect(pk.x + 10, ry + pk.rowH / 2 - 5, 10, 8);
+          ctx.font = `400 ${small ? 10 : 13}px "Geist", sans-serif`; ctx.fillStyle = hl ? '#fff' : ink(.8); ctx.fillText(lab, pk.x + 28, ry + pk.rowH / 2);
+        });
+        ctx.restore();
+      }
+
+      // rail and header (wide plates only)
+      ctx.textBaseline = 'alphabetic';
+      if (!small) {
+        ctx.font = mono(10); ctx.fillStyle = ink(.5); ctx.fillText('PROJECT PAGE · BLOCKS', pad, top - 22);
+        let ry = top + 4;
+        for (const b of order) {
+          if (b.f < .02) continue; const hot = inside(b);
+          ctx.save(); ctx.globalAlpha *= Math.min(1, b.f * 1.5);
+          if (hot) { ctx.fillStyle = rgba(red, .16); ctx.fillRect(pad - 6, ry - 15, railW - 4, 22); }
+          ctx.fillStyle = hot ? rgba(red, 1) : ink(.35); ctx.fillRect(pad, ry - 8, 6, 6);
+          ctx.font = `400 13px "Geist", sans-serif`; ctx.fillStyle = hot ? '#fff' : ink(.75); ctx.fillText(b.name, pad + 16, ry);
+          ctx.restore(); ry += 26 * Math.min(1, b.f * 1.5);
+        }
+        ctx.fillStyle = ink(.18); dotLine(ctx, pad + railW, top - 6, pad + railW, h - bot, 5, 1);
+        ctx.font = mono(10); ctx.fillStyle = ink(.5); ctx.fillText('EDITOR · ADD, SWAP, REMOVE', px0, top - 22);
+        ctx.textAlign = 'right'; ctx.fillStyle = tau > 15 && tau < 20 ? rgba(red, .95) : ink(.45); ctx.fillText(tau > 15 && tau < 20 ? '● PUBLISHED' : '● AUTOSAVED', px1, top - 22); ctx.textAlign = 'left';
+      }
+
+      // click ripples, then the cursor on top of everything
+      for (const tc of [2.8, 5, 9.4, 13.8]) { const a = (tau - tc) / .45; if (a > 0 && a < 1) { ctx.strokeStyle = rgba(red, 1 - a); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cur[0], cur[1], 4 + a * 18, 0, 6.3); ctx.stroke(); } }
+      const [mx, my] = cur, sc = small ? .8 : 1;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, my + 16 * sc); ctx.lineTo(mx + 4.5 * sc, my + 12.5 * sc); ctx.lineTo(mx + 8 * sc, my + 19 * sc); ctx.lineTo(mx + 10.5 * sc, my + 18 * sc); ctx.lineTo(mx + 7 * sc, my + 11.5 * sc); ctx.lineTo(mx + 12 * sc, my + 11.5 * sc); ctx.closePath();
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#0c0c0d'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.globalAlpha = 1;
+    },
+    'kitco'(ctx, w, h, t, st, A) {
+      dotGrid(ctx, w, h, 22, .07);
+      if (!st.pts) { const r = rng(3); st.pts = [0]; for (let i = 1; i < 600; i++) st.pts.push(st.pts[i - 1] + (r() - .47) * 1.1); }
+      const n = 180, off = Math.floor(t * 6) % (st.pts.length - n), slice = st.pts.slice(off, off + n);
+      const mn = Math.min(...slice), mx = Math.max(...slice), y = v => h * .15 + (1 - (v - mn) / (mx - mn || 1)) * h * .62;
+      ctx.fillStyle = rgba(A.accent, .08); ctx.beginPath(); ctx.moveTo(0, h);
+      slice.forEach((v, i) => ctx.lineTo(i / (n - 1) * w, y(v))); ctx.lineTo(w, h); ctx.fill();
+      ctx.strokeStyle = rgba(A.accent, .95); ctx.lineWidth = 2; ctx.beginPath();
+      slice.forEach((v, i) => i ? ctx.lineTo(i / (n - 1) * w, y(v)) : ctx.moveTo(0, y(v))); ctx.stroke();
+      const ly = y(slice[n - 1]); ctx.fillStyle = rgba(A.accent, .35); dotLine(ctx, 0, ly, w, ly, 6, 1.2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(w - 6, ly - 3, 6, 6);
+      ctx.font = '500 11px "Geist Mono", ui-monospace, monospace'; ctx.fillStyle = rgba(A.accent, .8);
+      const cur = ['USD', 'EUR', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'CNY', 'INR', 'ZAR', 'HKD', 'BRL', 'MXN', 'RUB'];
+      const sx = -((t * 30) % 90);
+      for (let i = 0; i < w / 90 + 2; i++) ctx.fillText(`XAU/${cur[(i + Math.floor(t * 30 / 90)) % cur.length]}`, sx + i * 90, 24);
+    },
+    // MagniLife: stylized marketing attribution: spend by medium below the line, sales by channel above, and where each dollar landed
+    'magnilife'(ctx, w, h, t, st, A) {
+      const small = w < 520, N = 26, mono = s => `500 ${s}px "Geist Mono", ui-monospace, monospace`, ink = a => `rgba(242,240,234,${a})`;
+      const SALES = [['Amazon', [242, 178, 92]], ['Walmart', [96, 150, 220]], ['Walgreens', [214, 96, 96]], ['CVS', [176, 132, 200]], ['magnilife.com', [150, 200, 170]]];
+      const SPEND = [['Print', .9], ['TV & streaming', .62], ['Web & social', .42], ['Amazon sponsored', .26]];
+      if (!st.d) {
+        const r = rng(8), spend = [], sales = [];
+        for (let i = 0; i < N; i++) {
+          const print = (i === 5 || i === 15 ? 1 : i === 6 || i === 16 ? .45 : .08) * (.8 + .4 * r()), tv = (i >= 9 && i <= 12 ? .55 : i >= 19 && i <= 22 ? .6 : .12) * (.8 + .4 * r());
+          spend.push([print, tv, .18 + .1 * r(), .14 + .06 * r()]);
+        }
+        for (let i = 0; i < N; i++) {
+          // sales answer spend a week or two later, each channel to its own degree
+          const lag = k => spend[Math.max(0, i - k)], lift = .55 * (lag(1)[0] + .6 * lag(2)[0]) + .5 * (lag(1)[1] + lag(0)[1] * .5) + .3 * lag(1)[2];
+          const base = [1, .72, .38, .3, .46].map(v => v * (.92 + .16 * r()));
+          const share = [.34, .2, .2, .14, .12];
+          sales.push(base.map((v, c) => v + lift * share[c] * 2.2));
+        }
+        st.d = { spend, sales, maxS: Math.max(...sales.map(a => a.reduce((x, y) => x + y))), maxP: Math.max(...spend.map(a => a.reduce((x, y) => x + y))) };
+        st.dots = Array.from({ length: 70 }, () => [r(), r(), r()]);
+      }
+      const D = st.d, L = 18, ph = (t % L) / L, vis = Math.max(0, Math.min(1, ph / .04, (1 - ph) / .04));
+      ctx.globalAlpha = vis; dotGrid(ctx, w, h, 22, .05);
+      const pad = small ? 12 : 26, x0 = pad, x1 = small ? w - pad : w * .52, yTop = small ? 52 : h * .24, yBase = small ? h * .7 : h * .64, yBot = h - (small ? 12 : 40);
+      const bw = (x1 - x0) / N, cur = Math.min(N - 1, Math.floor(ph / .95 * N)), shown = cur + 1;
+      const SY = v => (yBase - yTop) * v / (D.maxS * 1.05), PY = v => (yBot - yBase - 6) * v / (D.maxP * 1.1);
+      for (let i = 0; i < shown; i++) {
+        const x = x0 + i * bw + 1, ww = bw - 2, hot = i === cur;
+        let y = yBase; D.sales[i].forEach((v, c) => { const hh = SY(v); ctx.fillStyle = rgba(SALES[c][1], hot ? 1 : .78); ctx.fillRect(x, y - hh, ww, hh - 1); y -= hh; });
+        let yy = yBase + 6; D.spend[i].forEach((v, m) => { const hh = PY(v); ctx.fillStyle = ink(SPEND[m][1] * (hot ? .95 : .6)); ctx.fillRect(x, yy, ww, Math.max(0, hh - 1)); yy += hh; });
+      }
+      ctx.fillStyle = ink(.35); ctx.fillRect(x0, yBase + 2, x1 - x0, 1);
+      // the cursor week and its readout
+      const cx = x0 + cur * bw + bw / 2; ctx.fillStyle = ink(.45); dotLine(ctx, cx, yTop - 10, cx, yBot, 4, 1);
+      const sTot = D.sales[cur].reduce((a, b) => a + b), pTot = D.spend[cur].reduce((a, b) => a + b), lagP = D.spend[Math.max(0, cur - 1)].reduce((a, b) => a + b);
+      const roas = (sTot * 0.9) / (Math.max(.35, (pTot + lagP) / 2)) * 1.1;
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.font = mono(small ? 8 : 10); ctx.fillStyle = ink(.55); ctx.fillText('SALES BY CHANNEL  ·  SPEND BY MEDIUM', x0, small ? 18 : 34);
+      ctx.fillStyle = ink(.85); ctx.font = mono(small ? 9 : 11); ctx.fillText(`WEEK ${String(cur + 1).padStart(2, '0')}`, x0, small ? 34 : 56);
+      ctx.fillStyle = ink(.55); const lift = Math.round((sTot / 2.95 - 1) * 100); ctx.fillText(`sales ${lift >= 0 ? '+' : ''}${lift}% vs. baseline`, x0 + (small ? 52 : 70), small ? 34 : 56);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `500 ${small ? 26 : Math.round(Math.min(58, w * .045))}px "Jost", sans-serif`;
+      ctx.fillText(`${roas.toFixed(1)}×`, x1, small ? 40 : yTop - 18);
+      ctx.font = mono(small ? 7 : 10); ctx.fillStyle = ink(.5); ctx.fillText('RETURN ON SPEND', x1, small ? 50 : yTop - 18 - Math.min(58, w * .045) - 4); ctx.textAlign = 'left';
+      if (small) { ctx.globalAlpha = 1; return; }
+      // legends
+      ctx.font = mono(9.5); let lx = x0;
+      SALES.forEach(([n, c]) => { ctx.fillStyle = rgba(c, 1); ctx.fillRect(lx, yTop - 24, 8, 8); ctx.fillStyle = ink(.6); ctx.fillText(n.toUpperCase(), lx + 12, yTop - 16); lx += 26 + n.length * 7; });
+      lx = x0; SPEND.forEach(([n, a]) => { ctx.fillStyle = ink(a); ctx.fillRect(lx, yBot + 14, 8, 8); ctx.fillStyle = ink(.55); ctx.fillText(n.toUpperCase(), lx + 12, yBot + 22); lx += 26 + n.length * 7; });
+
+      // where the money went: each medium's spend flowing to the channels it sold through
+      const fx0 = w * .64, fx1 = w - pad - (w * .1), fy0 = h * .22, fy1 = h * .86, nodeW = 8;
+      const mix = [[.42, .14, .2, .16, .08], [.3, .26, .16, .12, .16], [.3, .16, .1, .08, .36], [.86, .04, .03, .02, .05]];
+      const mTot = SPEND.map((_, m) => D.spend.reduce((a, s) => a + s[m], 0)), mSum = mTot.reduce((a, b) => a + b);
+      const gapN = 10, scaleL = (fy1 - fy0 - gapN * 3) / mSum;
+      const flows = []; const cTot = SALES.map((_, c) => mix.reduce((a, row, m) => a + row[c] * mTot[m], 0)), scaleR = (fy1 - fy0 - gapN * 4) / cTot.reduce((a, b) => a + b);
+      let ly = fy0; const lnode = mTot.map(v => { const n = { y: ly, h: v * scaleL, off: 0 }; ly += v * scaleL + gapN; return n; });
+      let ry = fy0; const rnode = cTot.map(v => { const n = { y: ry, h: v * scaleR, off: 0 }; ry += v * scaleR + gapN; return n; });
+      mix.forEach((row, m) => row.forEach((f, c) => { const v = f * mTot[m], hl = v * scaleL, hr = v * scaleR; flows.push({ m, c, a0: lnode[m].y + lnode[m].off, a1: lnode[m].y + lnode[m].off + hl, b0: rnode[c].y + rnode[c].off, b1: rnode[c].y + rnode[c].off + hr }); lnode[m].off += hl; rnode[c].off += hr; }));
+      const focus = Math.floor((t / 3) % SPEND.length), bx = (fx0 + fx1) / 2;
+      for (const f of flows) {
+        const on = f.m === focus; ctx.fillStyle = rgba(SALES[f.c][1], on ? .5 : .12);
+        ctx.beginPath(); ctx.moveTo(fx0 + nodeW, f.a0); ctx.bezierCurveTo(bx, f.a0, bx, f.b0, fx1, f.b0); ctx.lineTo(fx1, f.b1); ctx.bezierCurveTo(bx, f.b1, bx, f.a1, fx0 + nodeW, f.a1); ctx.closePath(); ctx.fill();
+      }
+      // dollars in motion along the focused medium's ribbons
+      const bez = (p0, p1, p2, p3, u) => { const v = 1 - u; return v * v * v * p0 + 3 * v * v * u * p1 + 3 * v * u * u * p2 + u * u * u * p3; };
+      for (const [a, b, c] of st.dots) {
+        const f = flows.filter(q => q.m === focus)[Math.floor(c * 5)]; if (!f) continue;
+        const u = (a + t * .18) % 1, yA = f.a0 + (f.a1 - f.a0) * b, yB = f.b0 + (f.b1 - f.b0) * b;
+        const px = bez(fx0 + nodeW, bx, bx, fx1, u), py = bez(yA, yA, yB, yB, u);
+        ctx.fillStyle = rgba(SALES[f.c][1], .95); ctx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4);
+      }
+      ctx.font = mono(9.5);
+      lnode.forEach((n, m) => { ctx.fillStyle = ink(m === focus ? .95 : SPEND[m][1] * .7); ctx.fillRect(fx0, n.y, nodeW, n.h); ctx.textAlign = 'right'; ctx.fillStyle = ink(m === focus ? .95 : .55); ctx.fillText(SPEND[m][0].toUpperCase(), fx0 - 8, n.y + n.h / 2 + 3); });
+      ctx.textAlign = 'left';
+      rnode.forEach((n, c) => { ctx.fillStyle = rgba(SALES[c][1], .95); ctx.fillRect(fx1, n.y, nodeW, n.h); ctx.fillStyle = ink(.7); ctx.fillText(SALES[c][0].toUpperCase(), fx1 + 14, n.y + n.h / 2 + 3); });
+      ctx.font = mono(10); ctx.fillStyle = ink(.55); ctx.fillText('MEDIA-MIX MODEL · WHERE EACH DOLLAR LANDED', fx0 - 70, 34);
+      const rM = [4.1, 2.6, 2.4, 3.8][focus];
+      ctx.fillStyle = ink(.85); ctx.font = mono(11); ctx.fillText(`${SPEND[focus][0].toUpperCase()} · ${rM.toFixed(1)}× RETURN`, fx0 - 70, 56);
+      ctx.globalAlpha = 1;
+    },
+    // ZeroHedge: a stylized newsroom view of one story taking off: reads stacked by where they came from, against the usual range
+    'zerohedge'(ctx, w, h, t, st, A) {
+      const small = w < 520, N = 96, mono = s => `500 ${s}px "Geist Mono", ui-monospace, monospace`;
+      if (!st.d) {
+        const r = rng(21);
+        const src = [['Search', [196, 104, 48]], ['Home & sections', [232, 205, 140]], ['Trending now', [240, 228, 194]], ['Keep reading', [214, 222, 200]], ['Newsletter', [154, 184, 168]], ['X', [72, 122, 100]]];
+        const inc = src.map(() => []);
+        for (let i = 0; i < N; i++) {
+          const hrs = i / 4, decay = Math.exp(-hrs / 6) * (.85 + .3 * r());
+          inc[0].push(decay * .035); inc[1].push(decay * .6 * (i > 22 && i < 27 ? 2.4 : 1)); inc[2].push(decay * .07);
+          inc[3].push(decay * .045); inc[4].push(decay * .03); inc[5].push(decay * (i < 15 ? .12 : i < 19 ? 1.9 : .5) * (.7 + .6 * r()));
+        }
+        const stack = []; let acc = new Array(N).fill(0);
+        inc.forEach(a => { let c = 0; const cum = a.map(v => (c += v)); acc = acc.map((v, i) => v + cum[i]); stack.push(acc.slice()); });
+        const total = stack[stack.length - 1], typ = total.map((v, i) => v / (1.6 + 4.3 * Math.min(1, i / 40)));
+        let c = 0; const cm = Array.from({ length: N }, (_, i) => (c += Math.exp(-i / 26) * (.5 + r())));
+        const ctyp = cm.map((v, i) => v / (1.4 + 2.6 * Math.min(1, i / 30)));
+        st.d = { src, stack, total, typ, cm, ctyp };
+      }
+      const D = st.d, L = 22, ph = (t % L) / L, k = 3 + Math.min(1, ph / .8) * 53, ki = Math.floor(k), kf = k - ki;
+      const at = (a, f = k) => { const i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1); return a[i0] + (a[i1] - a[i0]) * (f - i0); };
+      const fadeIn = Math.min(1, ph / .04), fadeOut = ph > .96 ? (1 - ph) / .04 : 1, vis = fadeIn * fadeOut;
+      ctx.globalAlpha = vis;
+      dotGrid(ctx, w, h, 22, .05);
+
+      // reads chart
+      const pad = small ? 14 : 28, x0 = pad, x1 = small ? w - pad : w * .6, y0 = small ? 62 : h * .3, y1 = h - (small ? 18 : 52);
+      const maxY = D.total[60] * 1.06, X = i => x0 + i / (N - 1) * (x1 - x0), Y = v => y1 - v / maxY * (y1 - y0);
+      // the usual range for a story this age, and the typical line
+      ctx.fillStyle = 'rgba(242,240,234,.07)'; ctx.beginPath();
+      for (let i = 0; i < N; i++) ctx.lineTo(X(i), Y(D.typ[i] * 1.5)); for (let i = N - 1; i >= 0; i--) ctx.lineTo(X(i), Y(D.typ[i] * .6)); ctx.fill();
+      ctx.strokeStyle = 'rgba(242,240,234,.35)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 0; i < N; i++) i ? ctx.lineTo(X(i), Y(D.typ[i])) : ctx.moveTo(X(i), Y(D.typ[i])); ctx.stroke(); ctx.setLineDash([]);
+      // stacked sources, top band first so the lower ones paint over it
+      for (let s = D.stack.length - 1; s >= 0; s--) {
+        const a = D.stack[s]; ctx.fillStyle = rgba(D.src[s][1], .92); ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        for (let i = 0; i <= ki; i++) ctx.lineTo(X(i), Y(a[i])); ctx.lineTo(X(k), Y(at(a))); ctx.lineTo(X(k), Y(0)); ctx.fill();
+      }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = small ? 1.5 : 2; ctx.beginPath();
+      for (let i = 0; i <= ki; i++) i ? ctx.lineTo(X(i), Y(D.total[i])) : ctx.moveTo(X(0), Y(D.total[0])); ctx.lineTo(X(k), Y(at(D.total))); ctx.stroke();
+      ctx.fillStyle = 'rgba(242,240,234,.5)'; dotLine(ctx, X(k), y0 - 6, X(k), y1, 4, 1);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(k), Y(at(D.total)), small ? 3 : 4, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(242,240,234,.3)'; ctx.fillRect(x0, y1, x1 - x0, 1);
+
+      // readouts
+      const mult = at(D.total) / at(D.typ), reads = Math.round(at(D.total) * 4200), now = Math.round(900 + 600 * Math.sin(t * .7) + 250 * Math.sin(t * 2.3) + mult * 120);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.font = mono(small ? 9 : 10); ctx.fillStyle = 'rgba(242,240,234,.55)'; ctx.fillText('READS · BY WHERE THEY CAME FROM', x0, small ? 20 : 34);
+      ctx.fillStyle = rgba(A.accent2, .5 + .5 * Math.abs(Math.sin(t * 3))); ctx.beginPath(); ctx.arc(x0 + 4, (small ? 36 : 56) - 4, 3.5, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(242,240,234,.85)'; ctx.font = mono(small ? 10 : 12); ctx.fillText(`${now.toLocaleString('en-US')} reading now`, x0 + 14, small ? 36 : 56);
+      ctx.fillStyle = 'rgba(242,240,234,.6)'; ctx.fillText(`${reads.toLocaleString('en-US')} reads`, x0 + 14, small ? 50 : 76);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `500 ${small ? 28 : Math.round(Math.min(64, w * .05))}px "Jost", sans-serif`;
+      ctx.fillText(`${mult.toFixed(1)}×`, x1, small ? 46 : y0 - 14);
+      ctx.font = mono(small ? 8 : 10); ctx.fillStyle = 'rgba(242,240,234,.5)'; ctx.fillText('TYPICAL', x1, small ? 58 : y0 - 14 - Math.min(64, w * .05) - 6);
+      ctx.textAlign = 'left';
+      if (!small) {
+        ctx.font = mono(10); ctx.fillStyle = 'rgba(242,240,234,.45)';
+        ['4 AM', '10 AM', '4 PM', '10 PM'].forEach((lab, q) => ctx.fillText(lab, X(q * 24), y1 + 16));
+        let lx = x0; ctx.font = mono(10);
+        [...D.src].reverse().forEach(([name, c]) => { ctx.fillStyle = rgba(c, .95); ctx.fillRect(lx, y1 + 29, 8, 8); ctx.fillStyle = 'rgba(242,240,234,.6)'; ctx.fillText(name.toUpperCase(), lx + 13, y1 + 37); lx += 30 + name.length * 7.4; });
+
+        // comments: this story against its usual range
+        const cx0 = w * .68, cx1 = w - pad, cy0 = h * .3, cy1 = h * .62, cmax = D.cm[60] * 1.1;
+        const CX = i => cx0 + i / (N - 1) * (cx1 - cx0), CY = v => cy1 - v / cmax * (cy1 - cy0);
+        ctx.font = mono(10); ctx.fillStyle = 'rgba(242,240,234,.55)'; ctx.fillText('COMMENTS', cx0, 34);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `500 ${Math.round(Math.min(40, w * .032))}px "Jost", sans-serif`;
+        ctx.fillText(`${(at(D.cm) / at(D.ctyp)).toFixed(1)}×`, cx1, cy0 - 14); ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(242,240,234,.07)'; ctx.beginPath();
+        for (let i = 0; i < N; i++) ctx.lineTo(CX(i), CY(D.ctyp[i] * 1.5)); for (let i = N - 1; i >= 0; i--) ctx.lineTo(CX(i), CY(D.ctyp[i] * .6)); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (let i = 0; i <= ki; i++) i ? ctx.lineTo(CX(i), CY(D.cm[i])) : ctx.moveTo(CX(0), CY(D.cm[0])); ctx.lineTo(CX(k), CY(at(D.cm))); ctx.stroke();
+        ctx.fillStyle = 'rgba(242,240,234,.3)'; ctx.fillRect(cx0, cy1, cx1 - cx0, 1);
+        // where the comments land: one claim, backers against pushback
+        const by = h * .72, back = Math.round(at(D.cm) * .9), push = Math.round(at(D.cm) * .55), share = back / (back + push || 1);
+        ctx.font = mono(10); ctx.fillStyle = 'rgba(242,240,234,.55)'; ctx.fillText('WHERE THE COMMENTS LAND', cx0, by);
+        ctx.font = `400 ${Math.round(Math.min(17, w * .013))}px "Geist", sans-serif`; ctx.fillStyle = 'rgba(242,240,234,.85)';
+        ctx.fillText('“The three-day advice is not enough.”', cx0, by + 26);
+        ctx.fillStyle = 'rgba(242,240,234,.18)'; ctx.fillRect(cx0, by + 40, cx1 - cx0, 5);
+        ctx.fillStyle = '#fff'; ctx.fillRect(cx0, by + 40, (cx1 - cx0) * share, 5);
+        ctx.font = mono(10); ctx.fillStyle = 'rgba(242,240,234,.7)'; ctx.fillText(`${back} BACK IT UP`, cx0, by + 62);
+        ctx.textAlign = 'right'; ctx.fillText(`${push} PUSH BACK`, cx1, by + 62); ctx.textAlign = 'left';
+      }
+      ctx.globalAlpha = 1;
+    },
+    'columbia'(ctx, w, h, t, st, A) {
+      dotGrid(ctx, w, h, 22, .06);
+      if (!st.n) { const r = rng(5); st.n = Array.from({ length: 70 }, () => [r() * 6.28, .3 + r() * .7, .02 + r() * .05, r()]); }
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .46;
+      for (let ring = 1; ring <= 3; ring++) { ctx.strokeStyle = rgba(A.accent, .08); ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.ellipse(cx, cy, R * ring / 3 * (w / h > 1.6 ? 1.8 : 1), R * ring / 3, 0, 0, 6.3); ctx.stroke(); }
+      ctx.setLineDash([]);
+      for (const [a0, rr, sp, ph] of st.n) {
+        const a = a0 + t * sp, x = cx + Math.cos(a) * R * rr * (w / h > 1.6 ? 1.8 : 1), y = cy + Math.sin(a) * R * rr;
+        const pulse = (t * .5 + ph) % 1;
+        ctx.fillStyle = rgba(A.accent, .18); dotLine(ctx, x, y, cx, cy, 7, 1.1);
+        const px = x + (cx - x) * pulse, py = y + (cy - y) * pulse; ctx.fillStyle = rgba(A.accent, .9); ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+      ctx.fillStyle = rgba(A.accent, 1); ctx.fillRect(cx - 7, cy - 7, 14, 14);
+    },
+    // American Tower: one story, written once, translated, targeted to markets and tracked, on a dotted world map
+    'american-tower'(ctx, w, h, t, st, A) {
+      const small = w < 520, L = 20, tau = t % L, mono = s => `500 ${s}px "Geist Mono", ui-monospace, monospace`, ink = a => `rgba(242,240,234,${a})`;
+      const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), seg = (a, b) => ease((tau - a) / (b - a));
+      const LANG = [['EN', [96, 156, 230]], ['ES', [240, 190, 120]], ['FR', [180, 140, 220]], ['DE', [230, 110, 100]], ['PT-BR', [130, 200, 160]]];
+      const REG = ['North America', 'Latin America', 'Europe', 'Africa', 'Asia-Pacific'];
+      // [lat, lon, language, region]: markets where the portal publishes (illustrative)
+      const MK = [[38, -97, 0, 0], [23, -102, 1, 1], [-10, -52, 4, 1], [-34, -64, 1, 1], [-33, -71, 1, 1], [4, -73, 1, 1], [-10, -76, 1, 1], [10, -84, 1, 1], [-23, -58, 1, 1],
+        [51, 10, 3, 2], [46, 2, 2, 2], [40, -4, 1, 2], [52, 19, 0, 2], [9, 8, 0, 3], [8, -1, 0, 3], [0, 38, 0, 3], [-29, 24, 0, 3], [1, 32, 0, 3], [12, -2, 2, 3], [17, 8, 2, 3],
+        [21, 78, 0, 4], [24, 90, 0, 4], [12, 122, 0, 4], [-25, 134, 0, 4]];
+      const LAT0 = 66, LAT1 = -46, LON0 = -128, LON1 = 158;
+      if (!st.dots) {
+        st.dots = []; const R = window.ALASKA_ROUTES, cw = LON1 - LON0, ch = LAT0 - LAT1;
+        if (R && R.LAND) {
+          const o = document.createElement('canvas'); o.width = cw; o.height = ch; const g = o.getContext('2d'); g.fillStyle = '#fff';
+          for (const poly of R.LAND) { g.beginPath(); for (let k = 0; k < poly.length; k += 2) g.lineTo(poly[k] - LON0, LAT0 - poly[k + 1]); g.closePath(); g.fill(); }
+          const px = g.getImageData(0, 0, cw, ch).data;
+          for (let la = 1; la < ch; la += 2.2) for (let lo = 1; lo < cw; lo += 2.2) if (px[(Math.floor(la) * cw + Math.floor(lo)) * 4 + 3] > 100) st.dots.push([LAT0 - la, LON0 + lo]);
+        }
+        const r = rng(14); st.reads = REG.map(() => .45 + r() * .45);
+      }
+      ctx.globalAlpha = Math.max(0, Math.min(1, tau / .5, (L - tau) / .5));
+      dotGrid(ctx, w, h, 22, .04);
+      const pad = small ? 12 : 26;
+      // map frame
+      const mx0 = small ? pad : w * .38, mx1 = w - pad, mw = mx1 - mx0, mh = mw * (LAT0 - LAT1) / (LON1 - LON0) * 1.15;
+      const my0 = small ? Math.max(40, (h - mh) / 2 + 14) : Math.max(40, (h * .78 - mh) / 2 + 10);
+      const MX = lo => mx0 + (lo - LON0) / (LON1 - LON0) * mw, MY = la => my0 + (LAT0 - la) / (LAT0 - LAT1) * mh;
+      ctx.fillStyle = ink(.2); for (const [la, lo] of st.dots) ctx.fillRect(MX(lo) - .9, MY(la) - .9, 1.8, 1.8);
+
+      // the story's life: write 0-3.5, translate 3.5-7.5, target 7.5-10.5, publish 10.8, reach and read 11-18
+      const write = seg(.4, 3.5), langOn = LANG.map((_, q) => seg(3.6 + q * .75, 4.3 + q * .75)), regOn = REG.map((_, q) => seg(7.6 + q * .55, 8.1 + q * .55));
+      const pub = tau > 10.8, reach = seg(11, 14.5), readP = seg(12, 18);
+      const card = small ? { x: pad, y: 34, w: mw * .36, h: 58 } : { x: pad, y: h * .16, w: w * .3, h: h * .3 };
+      // markets light up as the story reaches them
+      MK.forEach(([la, lo, lg, rg], q) => {
+        const x = MX(lo), y = MY(la), on = regOn[rg] > .5, arrive = Math.max(0, Math.min(1, (reach * 1.4 - q / MK.length * .4)));
+        const c = LANG[lg][1];
+        if (pub && on && arrive > 0 && arrive < 1) {
+          const sx = card.x + card.w, sy = card.y + card.h * .5, u = arrive, cxp = (sx + x) / 2, cyp = Math.min(sy, y) - 60;
+          const bx = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cxp + u * u * x, by = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cyp + u * u * y;
+          ctx.fillStyle = rgba(c, .9); ctx.fillRect(bx - 1.5, by - 1.5, 3, 3);
+        }
+        const lit = pub && on && arrive >= 1, pulse = lit ? (Math.sin(t * 3 + q) * .5 + .5) : 0;
+        ctx.fillStyle = lit ? rgba(c, .95) : on ? rgba(c, .5) : ink(.35);
+        ctx.beginPath(); ctx.arc(x, y, lit ? 3.2 : 2.2, 0, 6.3); ctx.fill();
+        if (lit) { ctx.strokeStyle = rgba(c, .5 * (1 - pulse)); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 9, 0, 6.3); ctx.stroke(); }
+      });
+
+      // the story card: written, then fanned into its translations
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      const fan = LANG.map((_, q) => langOn[q]);
+      for (let q = LANG.length - 1; q >= 1; q--) { if (fan[q] <= 0) continue; const off = fan[q] * (small ? 3 : 5) * q; ctx.fillStyle = rgba(LANG[q][1], .12 + .1 * fan[q]); ctx.fillRect(card.x + off, card.y + off, card.w, card.h); ctx.strokeStyle = rgba(LANG[q][1], .5 * fan[q]); ctx.strokeRect(card.x + off + .5, card.y + off + .5, card.w - 1, card.h - 1); }
+      ctx.fillStyle = 'rgba(16,16,17,.97)'; ctx.fillRect(card.x, card.y, card.w, card.h); ctx.strokeStyle = ink(.35); ctx.strokeRect(card.x + .5, card.y + .5, card.w - 1, card.h - 1);
+      const curLang = langOn.reduce((a, v, q) => (v > .5 ? q : a), 0), cl = LANG[curLang];
+      ctx.font = mono(small ? 7 : 9); ctx.fillStyle = rgba(cl[1], .95); ctx.fillText(`NEWS · ${cl[0]}`, card.x + 10, card.y + (small ? 12 : 18));
+      const shimmer = langOn.some(v => v > 0 && v < 1), lines = [[.8, small ? 5 : 8, .9], [.55, small ? 5 : 8, .9], [.92, 3, .3], [.85, 3, .3], [.6, 3, .3]];
+      let ly = card.y + (small ? 20 : 32);
+      lines.forEach(([f, th, a], q) => { const ww = (card.w - 20) * f * Math.min(1, Math.max(0, write * 5 - q)); ctx.fillStyle = shimmer ? rgba(cl[1], a * (.6 + .4 * Math.sin(t * 12 + q))) : ink(a); ctx.fillRect(card.x + 10, ly, ww, th); ly += th + (small ? 5 : 9); });
+      // language chips
+      let cx = card.x, cy = card.y + card.h + (small ? 16 : 44);
+      ctx.font = mono(small ? 7 : 9);
+      LANG.forEach(([lab, c], q) => { const cw = (small ? 9 : 12) + lab.length * (small ? 5 : 6.5); ctx.fillStyle = langOn[q] > .5 ? rgba(c, .95) : ink(.08); ctx.fillRect(cx, cy, cw * Math.max(.0001, 1), small ? 12 : 17); ctx.fillStyle = langOn[q] > .5 ? '#0c0c0d' : ink(.5); ctx.fillText(lab, cx + (small ? 4 : 6), cy + (small ? 9 : 12)); cx += cw + 4; });
+      if (!small) {
+        ctx.font = mono(10); ctx.fillStyle = ink(.5); ctx.fillText('WRITE ONCE', card.x, card.y - 12);
+        ctx.fillText('TRANSLATE', card.x, cy - 6 + 0);
+        // audience: the markets this story is for
+        let ay = cy + 44; ctx.fillStyle = ink(.5); ctx.fillText('TARGET', card.x, ay - 8);
+        let ax = card.x; ctx.font = mono(9);
+        REG.forEach((lab, q) => { const cw = 14 + lab.length * 6.3; if (ax + cw > card.x + card.w + 40) { ax = card.x; ay += 22; } ctx.fillStyle = regOn[q] > .5 ? ink(.9) : ink(.07); ctx.fillRect(ax, ay, cw, 17); ctx.fillStyle = regOn[q] > .5 ? '#0c0c0d' : ink(.5); ctx.fillText(lab.toUpperCase(), ax + 7, ay + 12); ax += cw + 4; });
+        // publish
+        const by = ay + 34, flash = tau > 10.6 && tau < 11.4;
+        ctx.fillStyle = pub ? rgba(A.accent, flash ? 1 : .85) : ink(.08); ctx.fillRect(card.x, by, 104, 22);
+        ctx.font = mono(10); ctx.fillStyle = pub ? '#fff' : ink(.5); ctx.fillText(pub ? 'PUBLISHED ✓' : 'PUBLISH →', card.x + 12, by + 15);
+        // tracking: reads by region, under the map
+        const ty = my0 + mh + 26, colW = mw / REG.length;
+        ctx.font = mono(10); ctx.fillStyle = ink(.5); ctx.fillText('TRACK · READ BY REGION', mx0, ty - 4);
+        REG.forEach((lab, q) => {
+          const x = mx0 + q * colW, v = pub && regOn[q] > .5 ? st.reads[q] * readP : 0;
+          ctx.font = `500 ${Math.round(Math.min(30, w * .022))}px "Jost", sans-serif`; ctx.fillStyle = v ? '#fff' : ink(.25); ctx.fillText(`${Math.round(v * 100)}%`, x, ty + 30);
+          ctx.fillStyle = ink(.12); ctx.fillRect(x, ty + 38, colW - 16, 3); ctx.fillStyle = rgba(A.accent, .95); ctx.fillRect(x, ty + 38, (colW - 16) * v, 3);
+          ctx.font = mono(9); ctx.fillStyle = ink(.6); ctx.fillText(lab.toUpperCase(), x, ty + 54);
+        });
+        ctx.font = mono(10); ctx.fillStyle = ink(.5); ctx.textAlign = 'right'; ctx.fillText(`${MK.filter(m => pub && regOn[m[3]] > .5).length} MARKETS · 5 LANGUAGES`, mx1, ty - 4); ctx.textAlign = 'left';
+      } else {
+        ctx.font = mono(8); ctx.fillStyle = ink(.55); ctx.fillText('WRITE · TRANSLATE · TARGET · TRACK', pad, 20);
+      }
+      ctx.globalAlpha = 1;
+    },
+    'studio'(ctx, w, h, t, st, A) {
+      if (!st.p) { const r = rng(9); const acc = Object.values(ART).slice(0, 7).map(a => a.accent); st.p = Array.from({ length: Math.round(w * h / 900) }, (_, i) => [r() * w, r() * h, acc[i % acc.length]]); }
+      for (const p of st.p) {
+        const a = Math.sin(p[0] * .004 + t * .25) + Math.cos(p[1] * .005 - t * .2);
+        p[0] += Math.cos(a * 2) * .7; p[1] += Math.sin(a * 2) * .5;
+        if (p[0] < 0) p[0] += w; if (p[0] > w) p[0] -= w; if (p[1] < 0) p[1] += h; if (p[1] > h) p[1] -= h;
+        ctx.fillStyle = rgba(p[2], .8); ctx.fillRect(p[0] - 1.3, p[1] - 1.3, 2.6, 2.6);
+      }
+    },
+  };
+
+  // Plates: one canvas per page, animated only while visible
+  const plates = [];
+  function mountPlates() {
+    pagesEl.querySelectorAll('.plate').forEach(el => {
+      const key = el.dataset.art, c = document.createElement('canvas');
+      c.setAttribute('aria-hidden', 'true'); el.prepend(c);
+      const p = { el, c, key, st: {}, w: 0, h: 0, vis: false, fade: key === 'zerohedge' };
+      plates.push(p);
+      if (key === 'alaska-airlines') mountFlock(p);
+    });
+    const io = new IntersectionObserver(es => es.forEach(e => { const p = plates.find(p => p.el === e.target); if (p) p.vis = e.isIntersecting; }), { root: pagesEl });
+    plates.forEach(p => io.observe(p.el));
+  }
+  // The Alaska plate is the live flock: cursor scatters it, the form spells a word. Phones get the recorded loop, reduced motion a still.
+  function mountFlock(p) {
+    const el = p.el, base = document.documentElement.dataset.workBase || 'img/work/';
+    el.classList.add('flock'); FLOCK.cap = el.querySelector('figcaption');
+    const phone = matchMedia('(max-width: 559px), (pointer: coarse) and (max-width: 999px)').matches;
+    if (reduce || phone) {
+      p.video = true; p.c.remove();
+      el.insertAdjacentHTML('afterbegin', `<video ${reduce ? 'controls' : 'autoplay loop'} muted playsinline preload="${reduce ? 'none' : 'metadata'}" poster="${base}alaska/one-team-poster.jpg" aria-label="The One Team lights: employee words, the four values, both airlines' tails"><source src="${base}alaska/one-team-loop.mp4" type="video/mp4"></video>`);
+      FLOCK.cap.textContent = 'One Team lights · recorded from the live show';
+      return;
+    }
+    el.insertAdjacentHTML('beforeend', `<form class="say" autocomplete="off"><label class="mono" for="say-in">Put a word in the sky</label><span><input id="say-in" maxlength="14" placeholder="Type a word" spellcheck="false"><button type="submit" class="mono">Send →</button></span></form>`);
+    const form = el.querySelector('.say'), inp = form.querySelector('input');
+    form.addEventListener('submit', e => { e.preventDefault(); if (FLOCK.say(inp.value)) inp.value = ''; });
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); FLOCK.ptr.x = e.clientX - r.left; FLOCK.ptr.y = e.clientY - r.top; });
+    el.addEventListener('pointerleave', () => { FLOCK.ptr.x = FLOCK.ptr.y = -1e4; });
+  }
+  function drawPlate(p, T) {
+    if (p.video) return;
+    if (p.key === 'alaska-airlines') FLOCK.plateSt = p.st;
+    const r = p.el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.round(r.width), h = Math.round(r.height); if (!w || !h) return;
+    if (w !== p.w || h !== p.h) { p.w = w; p.h = h; p.c.width = w * d; p.c.height = h * d; p.st = {}; }
+    const x = p.c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    x.fillStyle = '#0c0c0d'; x.fillRect(0, 0, w, h);
+    const A = ART[p.key]; const g = x.createRadialGradient(w * .75, h * .2, 0, w * .75, h * .2, Math.max(w, h) * .8);
+    g.addColorStop(0, rgba(A.accent, .14)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    GEN[p.key](x, w, h, T, p.st, A);
+  }
+  function tickPlates(T) {
+    for (const p of plates) if (p.vis && p.el.closest('.page.on')) drawPlate(p, reduce ? 6 : T);
+    if (hover.on && hover.key) drawHover(T);
+  }
+
+  // Work index: a floating preview that follows the cursor over each row
+  const hover = { el: null, c: null, key: null, st: {}, on: false, x: 0, y: 0 };
+  function mountHover() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    hover.el = document.createElement('div'); hover.el.className = 'peek'; hover.el.setAttribute('aria-hidden', 'true');
+    hover.c = document.createElement('canvas'); hover.el.appendChild(hover.c); hover.img = document.createElement('img'); hover.img.alt = ''; hover.el.appendChild(hover.img); hero.appendChild(hover.el);
+    const d = Math.min(devicePixelRatio || 1, 1.5); hover.c.width = 360 * d; hover.c.height = 220 * d;
+    pagesEl.addEventListener('pointerover', e => { const row = e.target.closest('.row'); if (!row) return; const key = row.getAttribute('href').slice(1); if (key !== hover.key) { hover.key = key; hover.st = {}; hover.img.src = LOGO_BASE + key + '.png'; hover.img.className = TALL.has(key) ? 'tall' : ''; } hover.on = true; hover.el.classList.add('on'); });
+    pagesEl.addEventListener('pointerout', e => { const row = e.target.closest('.row'); if (row && !row.contains(e.relatedTarget)) { hover.on = false; hover.el.classList.remove('on'); } });
+    pagesEl.addEventListener('pointermove', e => { hover.el.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 110}px)`; }, { passive: true });
+    addEventListener('hashchange', () => { hover.on = false; hover.el.classList.remove('on'); });
+  }
+  function drawHover(T) {
+    const d = Math.min(devicePixelRatio || 1, 1.5), x = hover.c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    x.fillStyle = '#0c0c0d'; x.fillRect(0, 0, 360, 220);
+    const A = ART[hover.key]; if (!A) return;
+    const g = x.createRadialGradient(270, 40, 0, 270, 40, 300); g.addColorStop(0, rgba(A.accent, .16)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 360, 220);
+    GEN[hover.key](x, 360, 220, T, hover.st, A);
+  }
+
+  // ================= Pages & routing =================
+  const pagesEl = $('pages');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const YEAR = 2026;
+  const caseById = Object.fromEntries(CASES.map(c => [c.id, c]));
+  const foot = () => `<footer class="foot mono"><span>Favish · founder-led, built in-house · © ${YEAR}</span><span><a href="#work">Work</a> · <a href="#studio">Studio</a> · <a href="#contact">Contact</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></span></footer>`;
+
+  function renderWork() {
+    const rows = CASES.map((c, i) => `
+      <a class="row" href="#${c.id}" data-caps="${esc(c.caps.join('|'))}">
+        <span class="n">${pad(i + 1)}</span>
+        <span class="client">${esc(c.name)}</span>
+        <span class="sector">${esc(c.sector)}</span>
+        <span class="caps">${c.caps.map(esc).join(' · ')}</span>
+        <span class="since">${c.since}–</span>
+      </a>`).join('');
+    const avg = Math.round(CASES.reduce((a, c) => a + (YEAR - c.since), 0) / CASES.length * 10) / 10;
+    return `<section class="page" data-page="work" aria-labelledby="work-h">
+      <div class="g">
+        <div style="grid-column:1/-1"><div class="eyebrow"><span>Selected work</span><span>${CASES.length} clients</span><span>Average relationship ${avg} years</span></div>
+        <h1 class="display" id="work-h">Work</h1></div>
+        <p class="lede" style="grid-column:1/span 15;margin-top:34px">Airlines, architects, publishers, business schools and consumer brands, many of them with us for the better part of a decade. The ideas, the know-how and the hard calls come from the people inside these companies. We help turn them into software, then stay and run it together.</p>
+        <div class="logowall" aria-label="Clients">${CASES.map(c => `<a href="#${c.id}" title="${esc(c.name)}">${logoImg(c.id, '')}</a>`).join('')}</div>
+        <div class="filters" role="group" aria-label="Filter by what we did">
+          <button class="chip" type="button" aria-pressed="true" data-cap="">All</button>
+          ${CAPS.map(k => `<button class="chip" type="button" aria-pressed="false" data-cap="${esc(k)}">${esc(k)}</button>`).join('')}
+        </div>
+        <div class="rows">${rows}</div>
+        ${foot()}
+      </div></section>`;
+  }
+
+  function renderCase(c) {
+    const i = CASES.indexOf(c), nxt = CASES[(i + 1) % CASES.length];
+    const stats = c.stats.length ? `<div class="sec stats">${c.stats.map(([v, l]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('')}</div>${c.source ? `<p class="mono source">${esc(c.source)}</p>` : ''}` : '';
+    const blocks = c.blocks.map(([h, b, t], k) => `<div class="block"><span class="bn">${pad(k + 1)}</span><h3>${esc(h)}</h3><p class="body">${esc(b)}</p><div class="tech">${t.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>`).join('');
+    const tl = c.timeline.map(([d, e]) => `<div class="ms"><div class="d">${esc(d)}</div><div class="e">${esc(e)}</div></div>`).join('');
+    const quotes = c.quotes.length ? `<div class="g sec"><div class="sec-label"><span>In their words</span></div>${c.quotes.map(([q, who]) => `<blockquote class="quote"><p>${esc(q)}</p><footer class="mono">${esc(who)}</footer></blockquote>`).join('')}</div>` : '';
+    return `<section class="page" data-page="${c.id}" aria-labelledby="h-${c.id}">
+      <div class="g">
+        <div style="grid-column:1/-1">${logoImg(c.id, 'logo case-logo')}<div class="eyebrow"><a href="#work">← All work</a><span>Case ${pad(i + 1)} / ${pad(CASES.length)}</span><span>${esc(c.sector)}</span><span>Since ${c.since}</span></div>
+        <h1 class="display" id="h-${c.id}">${esc(c.name)}</h1></div>
+        <p class="lede tagline"><b>${esc(c.tagline)}</b></p>
+        <p class="body case-lede" style="font-size:18px">${esc(c.lede)}</p>
+        <figure class="plate" data-art="${c.id}"><figcaption>${esc(ART[c.id].caption)}</figcaption></figure>
       </div>
-    </div>
+      <div class="g">${stats}</div>
+      <div class="g sec"><div class="sec-label"><span>What we built and run</span><span>${c.caps.map(esc).join(' · ')}</span></div>${blocks}</div>
+      <div class="g sec"><div class="sec-label"><span>Speed</span></div>${tl ? `<div class="timeline">${tl}</div>` : ''}<p class="speedline"><b>${esc(c.speed[0])}</b> ${esc(c.speed[1])}</p></div>
+      <div class="g sec"><div class="corner"><span class="mono">Around the corner</span><h3>${esc(c.corner[0])}</h3><p class="body">${esc(c.corner[1])}</p></div></div>
+      ${quotes}
+      <div class="g sec"><a class="next" href="#${nxt.id}"><span class="mono">Next case →</span><span class="display">${esc(nxt.name)}</span></a>${foot()}</div>
+    </section>`;
+  }
 
-    <div class="row">
-      <div class="col-12 d-f jc-c">
-        <div style="width: 50px; height: 2px;" class="bc-brand"></div>
+  function renderStudio() {
+    const svc = SERVICES.map((S, k) => `<div class="svc" id="svc-${S.key}"><span class="bn">${pad(k + 1)}</span><h3>${esc(S.h)}</h3>
+        <p class="svc-tag">${esc(S.tag)}</p>
+        <div class="svc-proof"><div class="v">${esc(S.proof[0])}</div><div class="l">${esc(S.proof[1])}</div>${S.proof2 ? `<div class="v v2">${esc(S.proof2[0])}</div><div class="l">${esc(S.proof2[1])}</div>` : ''}</div>
+        <p class="body svc-body">${esc(S.body)}</p>
+        <ul class="svc-gets">${S.gets.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+        <div class="svc-foot"><div class="clients"><span class="mono">Clients</span>${S.ids.map(id => `<a href="#${id}">${esc(caseById[id].name)}</a>`).join('')}${(S.also || []).map(n => `<span class="also">${esc(n)}</span>`).join('')}</div><a class="btn" href="#contact">${esc(S.cta)} →</a></div></div>`).join('');
+    const sorted = [...CASES].sort((a, b) => b.since - a.since || CASES.indexOf(a) - CASES.indexOf(b));
+    const span = YEAR - Math.min(...CASES.map(c => c.since));
+    const ten = sorted.map(c => `<a class="tn" href="#${c.id}"><span class="who">${esc(c.name)}</span><span class="track"><span class="bar" data-w="${((YEAR - c.since) / span * 100).toFixed(1)}"></span></span><span class="yrs">${Math.max(1, YEAR - c.since)} yr${YEAR - c.since === 1 ? '' : 's'}</span></a>`).join('');
+    return `<section class="page" data-page="studio" aria-labelledby="studio-h">
+      <div class="g">
+        <div style="grid-column:1/-1"><div class="eyebrow"><span>The studio</span><span>Founder-led</span><span>Everything in-house</span></div>
+        <h1 class="display" id="studio-h">Studio</h1></div>
+        <p class="lede" style="grid-column:1/span 16;margin-top:34px"><b>Building software got easy. Knowing what to build didn’t.</b> AI has made code cheap and fast. What’s scarce now is the judgement to see what’s around the corner, and the craft to make it look good to your customers, your colleagues and your boss.</p>
+        <p class="body" style="grid-column:1/span 12;margin-top:22px">Favish is a small senior studio. We design, build, host and grow web platforms, and we have been doing it for some of our clients for over a decade. We use every new tool the moment it earns its place, so the ambitious version of your idea ships in weeks, not quarters. And we never forget whose idea it was: the best work we’ve done started with someone on a client team who knew their business better than anyone and wanted more for it.</p>
+        <figure class="plate" data-art="studio"><figcaption>${esc(ART.studio.caption)}</figcaption></figure>
       </div>
-    </div>
-
-    <div class="row py-4 py-md-8 d-f ai-c">
-      <div class="col-12 col-md-6">
-        <img loading="lazy" class="lake-flato-home-image" src="/assets/images/lake-flato-home-hero.jpg" alt=""/>
-      </div>
-      <div class="col-12 col-md-6" style="z-index: 1;">
-        <div class="bc-white py-2 p-md-2 br-3">
-          <h2 class="fw-black fz-2 mb-2">Lake Flato</h2>
-          <p class="fz-1 mb-2 body-copy">With a growing list of award-winning designs and initiatives, showing your best side counts. Lake Flato’s work speaks for itself, but displaying that work inconsistently from mobile to desktop was getting in the way of their message of excellence. They needed the freedom and ease to display their images as expected.</p>
-          <a href="/case-studies/lake-flato" class="c-black td-n d-ib fw-b fz-1 ff-custom bc-brand bs-n br-3 px-1 py-05 bs cp">View case study</a>
+      <div class="g sec"><div class="sec-label"><span>How it feels to work with us</span></div>
+        <div class="trio">
+          <div><h3>Direct</h3><p class="body">You won’t be handed off to an implementation team you’ve never met. The people you meet while we explore the idea, founder included, are the team that builds it with you, from the first call through launch and long after.</p></div>
+          <div><h3>In-house</h3><p class="body">Design, engineering, hosting and data all live under one roof, so nothing gets outsourced and nothing falls between teams.</p></div>
+          <div><h3>Fun</h3><p class="body">We’ve helped an airline’s team fill a stage sky with drone-like lights, given its employees a travel passport, and made an AI that answers a wellness brand’s phones. Ambitious work should feel good to make, together.</p></div>
         </div>
       </div>
-    </div>
+      <div class="g sec"><div class="sec-label"><span>What we do</span><span>01–${pad(SERVICES.length)}</span></div>${svc}</div>
+      <div class="g sec"><div class="sec-label"><span>Who we work with</span></div><div class="logowall" style="margin-top:0;border-top:0">${CASES.map(c => `<a href="#${c.id}" title="${esc(c.name)}">${logoImg(c.id, '')}</a>`).join('')}</div></div>
+      <div class="g sec"><a class="next" href="#contact"><span class="mono">Tell me what you’re imagining →</span><span class="display">Start something</span></a>${foot()}</div>
+    </section>`;
+  }
 
-  </div>
-</div>
-
-<div class="bc-light-gray">
-  <div class="container py-6">
-    <div class="row">
-      <div class="col-12 ta-c mb-3">
-        <h2 class="fz-2 fw-black mb-1">These brands trust us to deliver.</h2>
-        <p>Don't worry, we've saved you a space...</p>
+  function renderContact() {
+    return `<section class="page" data-page="contact" aria-labelledby="contact-h">
+      <div class="g">
+        <div style="grid-column:1/-1"><div class="eyebrow"><span>Contact</span><span>You’ll hear back from Michael</span></div>
+        <h1 class="display" id="contact-h">Start something</h1></div>
+        <p class="lede" style="grid-column:1/span 15;margin-top:34px"><b>Tell me the thing you think is years away.</b> I’ll tell you how close it really is.</p>
+        <div class="mailbig"><a href="mailto:${EMAIL}">${EMAIL}</a><button class="btn ghost" type="button" id="copy-mail">Copy email</button></div>
       </div>
-    </div>
-    <div class="row">
-      <div class="col-12 d-f jc-c">
-        <div style="width: 50px; height: 2px;" class="bc-brand"></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <div class="d-f fw-wr">
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/whole-foods.png" alt="">
+      <div class="g sec">
+        <div class="sec-label"><span>Or leave your number</span></div>
+        <form class="brief" id="brief" novalidate>
+          <div class="two">
+            <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="f-phone">Your phone</label><div class="tel"><select id="f-cc" name="cc" autocomplete="tel-country-code" aria-label="Country">${COUNTRIES.map(([f, n, c]) => `<option value="${c}"${n === 'United States' ? ' selected' : ''}>${f} +${c}</option>`).join('')}</select><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(555) 555-0123" required></div></div>
           </div>
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/accenture.png" alt="">
-          </div>
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/johnson.png" alt="">
-          </div>
-          <div class="brand-container">
-            <p class="brand-image ta-c fz-15 fw-black">Your Brand Here!</p>
-          </div>
+          <p class="form-note">That’s the whole form. Working with us is just as easy.</p>
+          <div><button class="btn" type="submit">Get in touch →</button></div>
+          <div class="status" id="brief-status" hidden></div>
+        </form>
+        <div class="steps">
+          <div><span class="mono">01</span><h3>You leave your number</h3><p>Just your name and your phone. No forms to fill in and no brief to write.</p></div>
+          <div><span class="mono">02</span><h3>We talk, founder to founder</h3><p>I’ll call you, ask the questions that matter and tell you honestly what it takes.</p></div>
+          <div><span class="mono">03</span><h3>You see it working, fast</h3><p>We build a first working version quickly, so you can react to something real instead of a slide deck.</p></div>
         </div>
+        ${foot()}
       </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <div class="d-f fw-wr">
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/tx-state.png" alt="">
-          </div>
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/victrola.png" alt="">
-          </div>
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/usda.png" alt="">
-          </div>
-          <div class="brand-container">
-            <img loading="lazy" class="brand-image" src="/assets/images/client-logos/ut.png" alt="">
-          </div>
-        </div>
-      </div>
-    </div>
-    </div>
-  </div>
-</div>
+    </section>`;
+  }
 
-<div class="bc-brand c-black py-md-6">
-  <div class="container py-6 py-md-8">
-    <div class="row mb-1">
-      <div class="col-12 col-md-8">
-        <h3 class="fz-2 fz-md-3 fw-black mb-2">Work with us.</h3>
-        <p class="mb-2 mb-md-3 fz-1 fz-md-15 fz-md-2">From Strategy, User Experience, Design, Development and Launch, we can take you every step of the way.</p>
-        <a href="/contact" class="fz-1 fz-md-15 fw-b c-black d-ib td-n mb-2 mb-md-0 d-f ai-c">
-          Get in touch
-          <img loading="lazy" class="icon ml-1" src="/assets/icons/arrow-thin-right.svg" alt=">">
-        </a>
-      </div>
-  </div>
-</div>
+  pagesEl.innerHTML = renderWork() + renderStudio() + renderContact() + CASES.map(renderCase).join('');
+  mountPlates(); mountHover();
+
+  // Work filters
+  const workPage = pagesEl.querySelector('[data-page="work"]');
+  workPage.querySelector('.filters').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    workPage.querySelectorAll('.filters .chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const cap = b.dataset.cap;
+    workPage.querySelectorAll('.row').forEach(r => r.classList.toggle('dim', !!cap && !r.dataset.caps.split('|').includes(cap)));
+  });
+  // Contact chips (single-select per group)
+  pagesEl.querySelectorAll('[data-group]').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    g.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }));
+  function copyText(text, btn, done) {
+    const ok = () => { const o = btn.textContent; btn.textContent = done; setTimeout(() => (btn.textContent = o), 1600); };
+    try { navigator.clipboard.writeText(text).then(ok, () => {}); } catch (e) { /* select fallback below */ }
+  }
+  $('copy-mail').addEventListener('click', e => copyText(EMAIL, e.currentTarget, 'Copied'));
+  $('f-phone').addEventListener('input', e => {
+    const el = e.currentTarget; if ($('f-cc').value !== '1') return;
+    const d = el.value.replace(/\D/g, '').replace(/^1/, '').slice(0, 10);
+    el.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d;
+  });
+  $('f-cc').addEventListener('change', e => { $('f-phone').placeholder = e.currentTarget.value === '1' ? '(555) 555-0123' : 'Phone number'; $('f-phone').focus(); });
+  $('brief').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.currentTarget, st = $('brief-status');
+    const v = n => f.elements[n].value.trim();
+    const digits = v('phone').replace(/\D/g, '');
+    if (!v('name') || digits.length < 7) { st.hidden = false; st.innerHTML = '<p class="body">Add your name and phone number so Michael can call you.</p>'; (v('name') ? f.elements.phone : f.elements.name).focus(); return; }
+    const brief = `Name: ${v('name')}\nPhone: +${f.elements.cc.value} ${v('phone')}`;
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    const fallback = () => {
+      btn.disabled = false; st.hidden = false;
+      st.innerHTML = `<p class="body"><b>That didn’t go through.</b> Copy your details and email them to ${EMAIL}, and we’ll call you.</p><pre id="brief-text"></pre><div><button class="btn" type="button" id="copy-brief">Copy details</button></div>`;
+      $('brief-text').textContent = brief;
+      $('copy-brief').addEventListener('click', ev => copyText(brief, ev.currentTarget, 'Copied'));
+    };
+    // Netlify Forms picks this up through the hidden "callback" form at the end of the page
+    const body = new URLSearchParams({ 'form-name': 'callback', name: v('name'), phone: `+${f.elements.cc.value} ${v('phone')}`, 'bot-field': f.elements['bot-field'] ? f.elements['bot-field'].value : '' });
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      .then(r => {
+        if (!r.ok) throw new Error(r.status);
+        st.hidden = false; st.innerHTML = '<p class="body"><b>Thanks, got it.</b> We’ll call you soon.</p>';
+        f.querySelectorAll('input, select, button').forEach(x => (x.disabled = true));
+      })
+      .catch(fallback);
+  });
+
+  let route = 'home';
+  function setRoute() {
+    let r = (location.hash || '').replace('#', '') || 'home', sub = '';
+    if (r.includes('/')) [r, sub] = r.split('/');
+    if (r !== 'home' && !pagesEl.querySelector(`[data-page="${r}"]`)) r = 'home';
+    const changed = r !== route; route = r;
+    hero.classList.toggle('inner', r !== 'home');
+    pagesEl.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.dataset.page === r));
+    const navKey = caseById[r] ? 'work' : r;
+    nav.querySelectorAll('a').forEach(a => { if (a.dataset.route === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = r === 'home' ? 'Favish' : `${caseById[r] ? caseById[r].name : r[0].toUpperCase() + r.slice(1)} · Favish`;
+    if (changed) {
+      pagesEl.scrollTop = 0;
+      words.fav.vel += 1.4; words.ish.vel += 1.6;
+      if (r === 'home') { sceneStart = performance.now(); }
+      const bars = pagesEl.querySelectorAll('.page.on .bar');
+      bars.forEach(b => (b.style.width = '0'));
+      requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(b => (b.style.width = b.dataset.w + '%'))));
+      const h = pagesEl.querySelector('.page.on h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+    const target = sub && $('svc-' + sub);
+    if (target) requestAnimationFrame(() => requestAnimationFrame(() => {
+      const top = target.getBoundingClientRect().top - pagesEl.getBoundingClientRect().top + pagesEl.scrollTop - Math.max(60, innerHeight * .12);
+      pagesEl.scrollTo({ top, behavior: changed || reduce ? 'auto' : 'smooth' });
+    }));
+    const A = ART[r]; pagesEl.style.setProperty('--tint', A ? rgba(A.accent, .09) : 'rgba(242,240,234,.03)');
+    placeMark();
+  }
+  addEventListener('hashchange', setRoute);
+
+  addEventListener('resize', resize);
+  resize();
+  setRoute();
+  words.fav.smear = 1.4; words.ish.smear = 1.6; // arrive smeared, snap into place
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<form name="callback" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="phone"><input name="bot-field"></form>
+</body>
+</html>
