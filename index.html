@@ -5,10 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Favish</title>
 <meta name="description" content="Favish is a small senior studio that designs, builds, hosts and grows web platforms: development and AI, data science, and the ad and subscription revenue behind publishers.">
-<meta property="og:title" content="Favish">
-<meta property="og:description" content="We build the web, run it and make it pay. Development and AI, data science, and ad and subscription revenue for publishers.">
+<link rel="canonical" href="https://www.favish.com/">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:site_name" content="Favish">
+<meta property="og:title" content="Favish · We build the web, run it and make it pay">
+<meta property="og:description" content="A small senior studio for development and AI, data science, and the ad and subscription revenue behind publishers. Founder-led and built in-house.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.favish.com/">
+<meta property="og:image" content="https://www.favish.com/assets/og/favish-og.jpg">
+<meta property="og:image:secure_url" content="https://www.favish.com/assets/og/favish-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FAVISH wordmark over an aerial view of a green coastline, with the line: We build the web, run it and make it pay.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Favish · We build the web, run it and make it pay">
+<meta name="twitter:description" content="A small senior studio for development and AI, data science, and the ad and subscription revenue behind publishers.">
+<meta name="twitter:image" content="https://www.favish.com/assets/og/favish-og.jpg">
+<meta name="twitter:image:alt" content="FAVISH wordmark over an aerial view of a green coastline.">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -443,9 +458,15 @@
       L.ishRow = G.rows - 1 - cap; L.ishRight = G.cols;
       L.supportRow = Math.round((L.favRow + cap + L.ishRow) / 2);
     } else {
+      // Phones: the services list sits under ISH and above the pitch block, so size the wordmark to leave room for both
+      pitch.style.width = (G.cols * G.c) + 'px';
+      const pitchTop = gyp(G.rows) - pitch.offsetHeight, supH = support.children.length * 24;
+      const fits = c => gyp(2 + c + 1 + c) + 30 + supH + 14 <= pitchTop;
+      while (cap > 1.5 && !fits(cap)) cap -= .5;
+      L.cap = cap;
       L.favRow = 2; L.favCol = 0;
       L.ishRow = L.favRow + cap + 1; L.ishRight = G.cols;
-      L.supportRow = L.ishRow + cap + 1;
+      L.supportRow = L.ishRow + cap;
     }
     placeWord(favSvg, gxp(L.favCol), gyp(L.favRow), cap, 873);
     placeWord(ishSvg, gxp(L.ishRight) - ishW * cap * G.c, gyp(L.ishRow), cap, 774);
@@ -466,7 +487,7 @@
     const supCols = G.cols >= 24 ? [0, 6, 12, 18] : [0, 4, 8, 12];
     Object.assign(support.style, { left: 0, top: gyp(L.supportRow) + 'px', width: '100%' });
     [...support.children].forEach((a, i) => {
-      if (G.cols <= 8) { a.style.left = gxp(0) + 'px'; a.style.top = (i * 24 - 24) + 'px'; }   // phones: a short stacked list
+      if (G.cols <= 8) { a.style.left = gxp(0) + 'px'; a.style.top = (30 + i * 24) + 'px'; }   // phones: a short stacked list
       else { a.style.left = gxp(supCols[i]) + 'px'; a.style.top = '0px'; }
     });
 
@@ -1812,11 +1833,26 @@
     const A = ART[r]; pagesEl.style.setProperty('--tint', A ? rgba(A.accent, .09) : 'rgba(242,240,234,.03)');
     placeMark();
   }
+  // Big titles: if the longest word won't fit the column (long client names on phones), shrink just that heading
+  const fitCtx = document.createElement('canvas').getContext('2d');
+  function fitDisplays() {
+    pagesEl.querySelectorAll('.page.on .display').forEach(el => {
+      el.style.fontSize = '';
+      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), w = el.clientWidth || el.parentElement.clientWidth; if (!w) return;
+      fitCtx.font = `500 ${fs}px ${cs.fontFamily}`;
+      const widest = Math.max(...el.textContent.trim().toUpperCase().split(/\s+/).map(t => fitCtx.measureText(t).width + t.length * fs * .05));
+      if (widest > w) el.style.fontSize = Math.floor(fs * w / widest * .97) + 'px';
+    });
+  }
   addEventListener('hashchange', setRoute);
+  addEventListener('hashchange', fitDisplays);
+  addEventListener('resize', fitDisplays);
+  if (document.fonts) document.fonts.ready.then(fitDisplays);
 
   addEventListener('resize', resize);
   resize();
   setRoute();
+  fitDisplays();
   words.fav.smear = 1.4; words.ish.smear = 1.6; // arrive smeared, snap into place
   requestAnimationFrame(tick);
 })();
