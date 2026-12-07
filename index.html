@@ -406,8 +406,9 @@
   function useSet(key) {
     if (key === activeSet) return;
     activeSet = key; photos = loadSet(key);
-    prev = -1; cur = 0; sceneStart = performance.now(); fadeStart = -1e9;
-    sceneNum.textContent = `Scene 01 / ${String(photos.length).padStart(2, '0')}`;
+    // start each visit on a different photo, then rotate through the rest in order
+    prev = -1; cur = Math.floor(Math.random() * photos.length); sceneStart = performance.now(); fadeStart = -1e9;
+    sceneNum.textContent = `Scene ${String(cur + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
   }
 
   // ================= Grid =================
