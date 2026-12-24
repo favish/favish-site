@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partylap privacy</title>
+<meta name="description" content="What Partylap collects, why, and who can see it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { color-scheme: dark; --ink: #0a0a0b; --bone: #f2f0ea; --dim: rgba(242, 240, 234, .7); --rule: rgba(242, 240, 234, .2); }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 400 17px/1.6 "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 46rem; margin: 0 auto; padding: clamp(3rem, 10vw, 7rem) max(1.5rem, env(safe-area-inset-left)) 6rem; }
+  h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 .75rem; }
+  h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; margin: 3.5rem 0 .75rem; }
+  p { margin: 0 0 1rem; text-wrap: pretty; }
+  .date { color: var(--dim); font-size: .9375rem; margin-bottom: 2.5rem; }
+  ul { margin: 0 0 1rem; padding-left: 1.2em; }
+  li { margin-bottom: .6rem; }
+  li::marker { color: var(--dim); }
+  strong { font-weight: 600; }
+  a { color: inherit; text-underline-offset: .2em; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .9375rem; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: .85rem 1.5rem .85rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 500; color: var(--dim); }
+  th:first-child { width: 40%; }
+  td + td { color: var(--dim); }
+  @media (max-width: 40rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, td { display: block; }
+    tr { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+    td { padding: 0; border: 0; }
+    td + td { margin-top: .35rem; }
+    td + td::before { content: attr(data-label) ": "; color: var(--bone); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Partylap privacy</h1>
+  <p class="date">Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  <p>Partylap records your ski days and shows you to the friends you choose while you’re out. We don’t sell your data, show ads or track you across other apps.</p>
+  <p>Partylap is for people 18 and over.</p>
+
+  <h2>What we collect</h2>
+  <p>We only collect what the app needs to work.</p>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who can see it</th></tr></thead>
+    <tbody>
+      <tr><td>Your name and photo</td><td data-label="Why">So friends know who is who</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>The email address Apple gives us when you sign in</td><td data-label="Why">To run your account. You can hide your real one with Apple’s Hide My Email</td><td data-label="Who can see it">Not shown to other people</td></tr>
+      <tr><td>An address for sending notifications to your phone, if you allow them, and which kinds you want</td><td data-label="Why">To tell you when a friend is going skiing</td><td data-label="Who can see it">Not shown to other people</td></tr>
+      <tr><td>Your live location, height, speed and nearby run or lift, only while you’re recording</td><td data-label="Why">To put you on your friends’ map</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>Daily totals: vertical, runs, lifts, top speed and time on snow</td><td data-label="Why">So friends can compare days</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>Which runs and lifts you did each day: how often, how long and how fast</td><td data-label="Why">To show your numbers and your friends’ when you tap a run or lift</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>How long you waited in lift lines</td><td data-label="Why">To show how long the lines are</td><td data-label="Who can see it">You always, your friends for one day</td></tr>
+      <tr><td>The ski days you plan: dates, place and afters</td><td data-label="Why">So friends know when you’re going and can join</td><td data-label="Who can see it">You and your friends, who may get a notification</td></tr>
+      <tr><td>The full track of each day</td><td data-label="Why">To show your past days and restore them on a new phone</td><td data-label="Who can see it">Only you</td></tr>
+    </tbody>
+  </table>
+  <p>The app also uses your phone’s motion sensors, to measure vertical and turn the map as you move the phone. Raw motion readings are not sent to us.</p>
+
+  <h2>Your location</h2>
+  <p>Partylap shares your location only between pressing Start and pressing Stop, including while your phone is locked.</p>
+  <ul>
+    <li>Friends see your latest position, not the path you took to get there.</li>
+    <li>When you stop, your position is deleted from our servers. Without signal, that happens the next time you open the app with a connection.</li>
+    <li>If your phone loses signal or its battery dies while you’re recording, friends can see your last position for up to 12 hours, with how long ago it was.</li>
+    <li>You choose your friends. Someone becomes a friend when one of you uses the other’s code or link.</li>
+    <li>The app guesses roughly where you live from where your phone is on days you don’t ski. It uses this only to choose whether to ask about your week or your season. The guess never leaves your phone.</li>
+  </ul>
+
+  <h2>Where it’s kept</h2>
+  <p>Your account data is stored with Supabase, the company that hosts our database. The few people at Favish who run Partylap can access that data to keep the app working. A copy of your days also stays on your phone.</p>
+  <p><strong>Apple</strong> handles sign-in, draws the satellite and 3D maps, delivers notifications, including what they say, and suggests places as you type your afters.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li><strong>A day:</strong> swipe it away in Past days. It goes from your phone and your account.</li>
+    <li><strong>Your photo:</strong> remove it from the same screen where you added it.</li>
+    <li><strong>Your account:</strong> choose Delete account under Settings in the menu. This removes your login, name, photo, friends, days, runs and lifts, lift waits, plans, notification address and position from our servers. You choose whether the days on your phone go too.</li>
+  </ul>
+  <p>Deleting your account can’t be undone. Apple keeps Partylap in your list of apps until you remove it: open Settings, tap your name, then Sign in with Apple.</p>
+  <p>Our database backups can still hold deleted data for about a week, until they expire. Photos and full tracks aren’t in those backups.</p>
+
+  <h2>Questions</h2>
+  <p>Partylap is made by Favish. Write to <a href="mailto:dev@favish.com">dev@favish.com</a>.</p>
+</main>
+</body>
+</html>
