@@ -51,7 +51,7 @@
   <table>
     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who can see it</th></tr></thead>
     <tbody>
-      <tr><td>Your name and photo</td><td data-label="Why">So friends know who is who</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>Your name, photo and color</td><td data-label="Why">So friends know who is who</td><td data-label="Who can see it">You and your friends</td></tr>
       <tr><td>The email address Apple gives us when you sign in</td><td data-label="Why">To run your account. You can hide your real one with Apple’s Hide My Email</td><td data-label="Who can see it">Not shown to other people</td></tr>
       <tr><td>An address for sending notifications to your phone, if you allow them, and which kinds you want</td><td data-label="Why">To tell you when a friend is going skiing</td><td data-label="Who can see it">Not shown to other people</td></tr>
       <tr><td>Your live location, height, speed and nearby run or lift, only while you’re recording</td><td data-label="Why">To put you on your friends’ map</td><td data-label="Who can see it">You and your friends</td></tr>
@@ -59,6 +59,8 @@
       <tr><td>Which runs and lifts you did each day: how often, how long and how fast</td><td data-label="Why">To show your numbers and your friends’ when you tap a run or lift</td><td data-label="Who can see it">You and your friends</td></tr>
       <tr><td>How long you waited in lift lines</td><td data-label="Why">To show how long the lines are</td><td data-label="Who can see it">You always, your friends for one day</td></tr>
       <tr><td>The ski days you plan: dates, place and afters</td><td data-label="Why">So friends know when you’re going and can join</td><td data-label="Who can see it">You and your friends, who may get a notification</td></tr>
+      <tr><td>Who you’ve blocked</td><td data-label="Why">So you don’t see each other and they can’t add you again</td><td data-label="Who can see it">Not shown to other people</td></tr>
+      <tr><td>Your track for the current ski day</td><td data-label="Why">So friends can see where you’ve been that day</td><td data-label="Who can see it">You always, your friends until midnight</td></tr>
       <tr><td>The full track of each day</td><td data-label="Why">To show your past days and restore them on a new phone</td><td data-label="Who can see it">Only you</td></tr>
     </tbody>
   </table>
@@ -67,8 +69,8 @@
   <h2>Your location</h2>
   <p>Partylap shares your location only between pressing Start and pressing Stop, including while your phone is locked.</p>
   <ul>
-    <li>Friends see your latest position, not the path you took to get there.</li>
-    <li>When you stop, your position is deleted from our servers. Without signal, that happens the next time you open the app with a connection.</li>
+    <li>Friends who can see your live location can also see your track for the current ski day. At midnight they no longer can. They never see your track from an earlier day.</li>
+    <li>When you stop, your live position is deleted from our servers. Without signal, that happens the next time you open the app with a connection.</li>
     <li>If your phone loses signal or its battery dies while you’re recording, friends can see your last position for up to 12 hours, with how long ago it was.</li>
     <li>You choose your friends. Someone becomes a friend when one of you uses the other’s code or link.</li>
     <li>The app guesses roughly where you live from where your phone is on days you don’t ski. It uses this only to choose whether to ask about your week or your season. The guess never leaves your phone.</li>
@@ -82,13 +84,14 @@
   <ul>
     <li><strong>A day:</strong> swipe it away in Past days. It goes from your phone and your account.</li>
     <li><strong>Your photo:</strong> remove it from the same screen where you added it.</li>
-    <li><strong>Your account:</strong> choose Delete account under Settings in the menu. This removes your login, name, photo, friends, days, runs and lifts, lift waits, plans, notification address and position from our servers. You choose whether the days on your phone go too.</li>
+    <li><strong>Your account:</strong> tap your picture in the app and choose Delete account. This removes your login, name, photo, friends, days, runs and lifts, lift waits, plans, notification address and position from our servers. You choose whether the days on your phone go too.</li>
   </ul>
   <p>Deleting your account can’t be undone. Apple keeps Partylap in your list of apps until you remove it: open Settings, tap your name, then Sign in with Apple.</p>
   <p>Our database backups can still hold deleted data for about a week, until they expire. Photos and full tracks aren’t in those backups.</p>
 
   <h2>Questions</h2>
   <p>Partylap is made by Favish. Write to <a href="mailto:dev@favish.com">dev@favish.com</a>.</p>
+  <p>To report or block a friend, open their card in the app and tap the three dots next to their name. Reports reach us as an email to the same address. We remove people who abuse others.</p>
 </main>
 </body>
 </html>
