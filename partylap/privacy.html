@@ -51,15 +51,16 @@
   <table>
     <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who can see it</th></tr></thead>
     <tbody>
-      <tr><td>Your name, photo and color</td><td data-label="Why">So friends know who is who</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>Your name, photo and color</td><td data-label="Why">So friends know who is who</td><td data-label="Who can see it">You and your friends. Friends of your friends too, if you let them find you. Anyone you ask to connect</td></tr>
+      <tr><td>Who your friends are, and who asked whom to connect</td><td data-label="Why">So you see each other, and can meet through friends</td><td data-label="Who can see it">You, and your friends unless you turn it off in Privacy. A friend of a friend sees only the friends you have in common. Only the two of you see that you asked</td></tr>
       <tr><td>The email address Apple gives us when you sign in</td><td data-label="Why">To run your account. You can hide your real one with Apple’s Hide My Email</td><td data-label="Who can see it">Not shown to other people</td></tr>
-      <tr><td>An address for sending notifications to your phone, if you allow them, and which kinds you want</td><td data-label="Why">To tell you when a friend is going skiing</td><td data-label="Who can see it">Not shown to other people</td></tr>
+      <tr><td>An address for sending notifications to your phone, if you allow them, and which kinds you want</td><td data-label="Why">To tell you when a friend is going skiing or someone wants to connect</td><td data-label="Who can see it">Not shown to other people</td></tr>
       <tr><td>Your live location, height, speed and nearby run or lift, only while you’re recording</td><td data-label="Why">To put you on your friends’ map</td><td data-label="Who can see it">You and your friends</td></tr>
-      <tr><td>Daily totals: vertical, runs, lifts, top speed and time on snow</td><td data-label="Why">So friends can compare days</td><td data-label="Who can see it">You and your friends</td></tr>
-      <tr><td>Which runs and lifts you did each day: how often, how long and how fast</td><td data-label="Why">To show your numbers and your friends’ when you tap a run or lift</td><td data-label="Who can see it">You and your friends</td></tr>
+      <tr><td>Daily totals: vertical, runs, lifts, top speed and time on snow</td><td data-label="Why">So friends can compare days</td><td data-label="Who can see it">You and your friends. Earlier days only until you turn that off in Privacy</td></tr>
+      <tr><td>Which runs and lifts you did each day: how often, how long and how fast</td><td data-label="Why">To show your numbers and your friends’ when you tap a run or lift, or look at a day</td><td data-label="Who can see it">You and your friends. Earlier days only until you turn that off in Privacy</td></tr>
       <tr><td>How long you waited in lift lines</td><td data-label="Why">To show how long the lines are</td><td data-label="Who can see it">You always, your friends for one day</td></tr>
       <tr><td>The ski days you plan: dates, place, afters and how you rank the mountains</td><td data-label="Why">So friends know when you’re going and can join</td><td data-label="Who can see it">You and your friends, who see only your first choice in a ranking, and may get a notification</td></tr>
-      <tr><td>Who you’ve blocked</td><td data-label="Why">So you don’t see each other and they can’t add you again</td><td data-label="Who can see it">Not shown to other people</td></tr>
+      <tr><td>Who you’ve blocked</td><td data-label="Why">So you don’t see each other and they can’t find you or add you again</td><td data-label="Who can see it">Not shown to other people</td></tr>
       <tr><td>Your track for the current ski day</td><td data-label="Why">So friends can see where you’ve been that day</td><td data-label="Who can see it">You always, your friends until midnight</td></tr>
       <tr><td>Your fastest time down each run: that stretch of your track, with the day and time</td><td data-label="Why">So friends can race each other’s best runs</td><td data-label="Who can see it">You and your friends, unless you turn it off in Privacy</td></tr>
       <tr><td>The full track of each day</td><td data-label="Why">To show your past days and restore them on a new phone</td><td data-label="Who can see it">Only you</td></tr>
@@ -73,9 +74,13 @@
     <li>Friends who can see your live location can also see your track for the current ski day. At midnight they no longer can. They never see the rest of your track from an earlier day, only your fastest time down each run, and you can turn that off.</li>
     <li>When you stop, your live position is deleted from our servers. Without signal, that happens the next time you open the app with a connection.</li>
     <li>If your phone loses signal or its battery dies while you’re recording, friends can see your last position for up to 12 hours, with how long ago it was.</li>
-    <li>You choose your friends. Someone becomes a friend when one of you uses the other’s code or link.</li>
+    <li>You choose your friends. Someone becomes a friend when one of you uses the other’s code or link, or asks to connect and the other says yes.</li>
     <li>The app guesses roughly where you live from where your phone is on days you don’t ski. It uses this only to choose whether to ask about your week or your season. The guess never leaves your phone.</li>
   </ul>
+
+  <h2>Friends, and their friends</h2>
+  <p>Your friends can see the days you’ve skied, with totals and how you did on each run, and who your friends are. You can turn each of these off in Privacy. They never see your path on the map from an earlier day, apart from your fastest runs.</p>
+  <p>If “Find you and ask to connect” is on in Privacy, friends of your friends can see your name, photo and the friends you have in common, and ask to connect. It starts off for new people. If you ask someone, they see the same about you. Nothing else is shared until the other person says yes. People you block can’t find you or see anything.</p>
 
   <h2>Where it’s kept</h2>
   <p>Your account data is stored with Supabase, the company that hosts our database. The few people at Favish who run Partylap can access that data to keep the app working. A copy of your days also stays on your phone.</p>
@@ -92,7 +97,7 @@
 
   <h2>Questions</h2>
   <p>Partylap is made by Favish. Write to <a href="mailto:dev@favish.com">dev@favish.com</a>.</p>
-  <p>To report or block a friend, open their card in the app and tap the three dots next to their name. Reports reach us as an email to the same address. We remove people who abuse others.</p>
+  <p>To report or block someone, open their page under Friends, or tap the three dots on their card on the map. Reports reach us as an email to the same address. We remove people who abuse others.</p>
 </main>
 </body>
 </html>
