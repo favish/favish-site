@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Found You privacy</title>
+<meta name="description" content="What Found You collects, why, who can see it and how to delete it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf6ec">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light; --paper: #fbf6ec; --ink: #3b2f52; --dim: #6a5f7e; --rule: rgba(59, 47, 82, .2); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 44rem; margin: 0 auto; padding: clamp(3rem, 10vw, 7rem) 1.5rem 6rem; }
+  h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 .75rem; }
+  h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; margin: 3.25rem 0 .75rem; }
+  p { margin: 0 0 1rem; text-wrap: pretty; }
+  .date { color: var(--dim); font-size: .9375rem; margin-bottom: 2.5rem; }
+  ul { margin: 0 0 1rem; padding-left: 1.2em; }
+  li { margin-bottom: .6rem; }
+  li::marker { color: var(--dim); }
+  a { color: inherit; text-underline-offset: .2em; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .9375rem; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: .85rem 1.5rem .85rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--dim); }
+  th:first-child { width: 36%; }
+  td + td { color: var(--dim); }
+  @media (max-width: 40rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, td { display: block; }
+    tr { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+    td { padding: 0; border: 0; }
+    td + td { margin-top: .35rem; }
+    td + td::before { content: attr(data-label) ": "; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Found You privacy</h1>
+  <p class="date">Updated <time datetime="2026-12-28">December 28, 2026</time></p>
+  <p>Found You is a hide-and-seek puzzle where you and your friends are the ones hiding. We don’t sell your data, show ads or track you across other apps.</p>
+  <p>You can play without an account. Then your games stay on your phone. Everything below applies once you sign in.</p>
+
+  <h2>What we collect</h2>
+  <p>All of it comes from you or from playing the game. We use it only for the reasons listed here.</p>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Who can see it</th></tr></thead>
+    <tbody>
+      <tr><td>An ID from Apple when you sign in. We don’t ask Apple for your name or email</td><td data-label="Why">To run your account</td><td data-label="Who can see it">Not shown to other players</td></tr>
+      <tr><td>Your internet address and phone’s software version when you sign in</td><td data-label="Why">Our database host records them to keep accounts secure</td><td data-label="Who can see it">Not shown to other players</td></tr>
+      <tr><td>The name you type and your cartoon</td><td data-label="Why">So you can hide in friends’ games</td><td data-label="Who can see it">Friends, their friends, people in a race with you, people you ask to connect, and anyone who finds you by your number</td></tr>
+      <tr><td>The photo your cartoon is drawn from, if you use one</td><td data-label="Why">To draw your cartoon, and to redraw it later as the drawing improves</td><td data-label="Who can see it">You and the people who run Found You. Never other players</td></tr>
+      <tr><td>The noises you record, before and after the voice effect</td><td data-label="Why">To play when someone finds you or guesses wrong</td><td data-label="Who can see it">Friends hear the finished noises</td></tr>
+      <tr><td>Your friends, and requests to connect</td><td data-label="Why">To put you in each other’s games</td><td data-label="Who can see it">Your friends can see who your other friends are. If you decline someone, we don’t tell them</td></tr>
+      <tr><td>Your results: time, wrong guesses, peeks and who was hiding</td><td data-label="Why">For leaderboards, your progress and how others did on a board</td><td data-label="Who can see it">Friends, with your name. Other players may see your time, wrong guesses and peeks without it</td></tr>
+      <tr><td>Your races and how you’re doing in them</td><td data-label="Why">To race other people live</td><td data-label="Who can see it">The people in that race</td></tr>
+      <tr><td>The names and cartoons of people you add to your own boards</td><td data-label="Why">So they can hide there</td><td data-label="Who can see it">Not shown to other players</td></tr>
+      <tr><td>A scrambled copy of your mobile number, if you add it</td><td data-label="Why">So people who have your number can find you</td><td data-label="Who can see it">Nobody sees the number. We don’t keep it</td></tr>
+      <tr><td>An address for sending notifications to your phone, if you allow them</td><td data-label="Why">To tell you about races and requests to connect</td><td data-label="Who can see it">Not shown to other players</td></tr>
+      <tr><td>When you last asked for a drawing, tried a code or checked your contacts</td><td data-label="Why">To limit how often each can be done in a day</td><td data-label="Who can see it">Not shown to other players</td></tr>
+    </tbody>
+  </table>
+  <p>While Found You is being tested, everyone who makes a player is automatically friends with every other player. You can remove anyone from your circle.</p>
+
+  <h2>Your photo</h2>
+  <p>When you take or choose a photo, the app sends a small copy to our server, which passes it to Claude, an AI service made by Anthropic. Claude describes the face as settings for a cartoon, such as hair color and nose size. It is told never to say or guess who the person is.</p>
+  <ul>
+    <li>If you pick a cartoon from that photo, we keep a larger copy privately so you can be redrawn. A new photo replaces the old one.</li>
+    <li>If you add someone else to your boards from a photo, it goes to Claude the same way, but we don’t keep it. Ask them first.</li>
+    <li>Anthropic’s terms don’t allow it to train its AI on these photos. It normally deletes them within 30 days, but can keep them longer if the law requires it or its safety rules were broken.</li>
+  </ul>
+  <p>You don’t have to use a photo. You can start from a made-up face instead.</p>
+
+  <h2>Your contacts</h2>
+  <p>If you choose to look for friends in your contacts, the app sends only the phone numbers, never names. Our server compares them with players who chose to be found, then discards them.</p>
+
+  <h2>Who else handles your data</h2>
+  <ul>
+    <li><strong>Supabase</strong> hosts our database, photos and recordings in the United States.</li>
+    <li><strong>Anthropic</strong> receives photos to draw cartoons, as described above.</li>
+    <li><strong>Apple</strong> handles sign-in and delivers notifications, including the names in them.</li>
+  </ul>
+  <p>We share only what each one needs to do that job, and only with companies whose terms commit them to protect it as well as this policy does. The people at Favish who run Found You can also reach the data on our servers.</p>
+
+  <h2>Changing your mind</h2>
+  <ul>
+    <li><strong>Camera, microphone, contacts and notifications:</strong> turn them off for Found You in your phone’s Settings.</li>
+    <li><strong>Being found by your number:</strong> tap Stop being found under Find friends. The scrambled copy is deleted.</li>
+    <li><strong>A friend:</strong> remove them from your circle and you stop seeing each other’s results and noises.</li>
+    <li><strong>Your photo or noises:</strong> replace them in the app, or write to us and we’ll delete them.</li>
+  </ul>
+
+  <h2>Keeping and deleting</h2>
+  <p>We keep your data until you delete it or your account. Races are cleared after about a day, though your result stays.</p>
+  <p>To delete your account, open the “…” menu on the home screen and choose Delete my account. This removes your sign-in, name, cartoon, photo, noises, friends, requests, results, scrambled number and notification address from our servers. It can’t be undone.</p>
+  <ul>
+    <li>A recording you replaced earlier, or a file that fails to delete, can be left behind. Write to us and we’ll make sure it’s gone.</li>
+    <li>Friends’ phones may hold a copy of your noises until the phone clears it.</li>
+    <li>Friends’ own results still count how often they found you, under a random ID without your name.</li>
+    <li>Database backups can hold deleted data for about a week. Photos and recordings aren’t in them.</li>
+    <li>Apple lists Found You under Sign in with Apple in Settings until you remove it there.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Found You accounts are for people 13 and over. If you think a younger child has made one, write to us and we’ll delete it.</p>
+
+  <h2>Questions and changes</h2>
+  <p>Found You is made by Favish. Write to <a href="mailto:dev@favish.com">dev@favish.com</a>. If we change what we collect or how we use it, we’ll update this page and its date.</p>
+</main>
+</body>
+</html>
