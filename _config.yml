@@ -28,6 +28,10 @@ theme: minima
 plugins:
   - jekyll-feed
 
+# Jekyll leaves out folders that start with a dot; Apple looks for the app links file in this one.
+include:
+  - .well-known
+
 collections:
   case_studies:
     permalink: /case-studies/:path/

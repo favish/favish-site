@@ -5,6 +5,25 @@ publish = "_site"
 [build.environment]
 RUBY_VERSION = "3.4.5"
 
+# Found You invites: www.favish.com/foundyou/AB12 joins someone's circle, /foundyou/race/AB12 a race. With the game
+# installed the phone opens it instead (see .well-known/apple-app-site-association); otherwise this page explains.
+# Pages that exist, like /foundyou/privacy, are served before these are tried.
+[[redirects]]
+  from = "/foundyou/race/:code"
+  to = "/foundyou/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/foundyou/:code"
+  to = "/foundyou/index.html"
+  status = 200
+
+# Apple reads this to learn which links belong to which app. It has no file extension, so say what it is.
+[[headers]]
+  for = "/.well-known/apple-app-site-association"
+  [headers.values]
+    Content-Type = "application/json"
+
 [[redirects]]
   from = "/*"
   to = "/404.html"
