@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Found You</title>
+<meta name="description" content="A hide-and-seek puzzle for iPhone. The people you know hide on the board, and you work out where.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B9DBDD">
+<style>
+  /* The game's paper: its sky, its ink, the red it keeps for what matters. */
+  :root { --top: #B9DBDD; --bottom: #FBE3CF; --ink: #3B2F52; --accent: #B8402E; --slip: #FFF6E8; }
+  * { box-sizing: border-box; margin: 0; }
+  html { min-height: 100%; background: linear-gradient(var(--top), var(--bottom)) fixed; }
+  body { min-height: 100vh; min-height: 100dvh; color: var(--ink); font: 500 1.125rem/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+         display: flex; flex-direction: column; justify-content: flex-end; -webkit-text-size-adjust: 100%; }
+  /* The tooth of the paper, over everything and in nobody's way. */
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  main { width: 100%; max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem max(2.5rem, env(safe-area-inset-bottom)); }
+  .mark { display: block; width: min(100%, 21rem); height: auto; margin-bottom: 2.25rem; }
+  h1 { font: 500 clamp(2rem, 8.5vw, 2.75rem)/1.12 Futura, "Century Gothic", "Avenir Next", sans-serif; letter-spacing: -.01em; margin-bottom: .9rem; text-wrap: balance; }
+  p { max-width: 32rem; }
+  p + p { margin-top: .9rem; }
+  .soft { opacity: .78; }
+  .do { display: flex; flex-wrap: wrap; gap: 1rem; margin: 2rem 0 1.5rem; }
+  /* A button is a slip of cut paper with a corner folded over, as in the game. */
+  .slip { position: relative; display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.4rem; font-weight: 600; text-decoration: none;
+          color: var(--ink); background: var(--slip); clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+          filter: drop-shadow(0 2.5px 2.5px rgb(59 47 82 / .3)); transition: transform .12s ease-out; }
+  .slip::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 11px; background: color-mix(in srgb, var(--slip) 72%, var(--ink)); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+  .slip.main { --slip: var(--accent); color: #FFF6E8; }
+  .slip:active { transform: translateY(1.5px); }
+  .slip:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .code { font: 500 1.35em ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; }
+  footer { margin-top: 3rem; font-size: .9rem; opacity: .7; }
+  footer a { color: inherit; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .slip { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- The wordmark: the two O's are holes with someone looking out. -->
+  <svg class="mark" viewBox="0 0 346 60" role="img" aria-label="Found You">
+    <defs>
+      <linearGradient id="hole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1633"/><stop offset="1" stop-color="#43345F"/></linearGradient>
+      <g id="eyes" fill="#FDF1DF"><ellipse cx="-7.5" cy="0" rx="4.6" ry="2.2"/><ellipse cx="7.5" cy="0" rx="4.6" ry="2.2"/><circle cx="-6.6" cy="0" r="1.5" fill="#1C1633"/><circle cx="8.4" cy="0" r="1.5" fill="#1C1633"/></g>
+    </defs>
+    <g fill="#3B2F52" font-family="Futura, 'Century Gothic', 'Avenir Next', sans-serif" font-weight="500" font-size="56">
+      <text x="0" y="50">F</text>
+      <circle cx="56" cy="31" r="21" fill="url(#hole)"/><use href="#eyes" x="56" y="31"/>
+      <text x="84" y="50" textLength="118" lengthAdjust="spacing">UND</text>
+      <text x="224" y="50">Y</text>
+      <circle cx="279" cy="31" r="21" fill="url(#hole)"/><use href="#eyes" x="279" y="31"/>
+      <text x="305" y="50">U</text>
+    </g>
+  </svg>
+
+  <h1 id="says">A hide-and-seek puzzle for iPhone</h1>
+  <p id="what">The people you know hide on the board, one in every row, column and color. Work out where each of them is, then go and find them.</p>
+  <p id="next" class="soft" hidden></p>
+
+  <div class="do" id="do" hidden>
+    <a class="slip main" id="get" hidden>Get the game</a>
+    <a class="slip" id="open">Open the game</a>
+  </div>
+
+  <p id="typed" class="soft" hidden>Or open Your circle in the game and type <span class="code" id="code"></span></p>
+
+  <footer><a href="/foundyou/privacy">Privacy</a> · Made by <a href="/">Favish</a></footer>
+</main>
+<script>
+// Where the game can be installed from. Empty until there is a public TestFlight (or App Store) link: with nothing here,
+// no button is shown for it. This is the one place to put it.
+const INSTALL = "";
+// /foundyou/ABCD joins someone's circle, /foundyou/race/ABCD joins a race. Anything else is just the page about the game.
+const found = location.pathname.match(/\/foundyou\/(race\/)?([A-Za-z2-9]{4})\/?$/);
+const $ = (id) => document.getElementById(id);
+
+if (INSTALL) { $("get").href = INSTALL; $("get").hidden = false; $("do").hidden = false; }
+else if (!found) { $("next").textContent = "It’s being tried out by a few families for now."; $("next").hidden = false; }
+
+if (found) {
+  // The page never says who sent the invite: codes are short, and nobody should be able to read names off them.
+  // The message it arrived in came from someone they know.
+  const race = Boolean(found[1]), code = found[2].toUpperCase();
+  $("says").textContent = race ? "You’ve been asked to a race in Found You" : "You’ve been invited to play Found You";
+  document.title = race ? "A race · Found You" : "An invite · Found You";
+  $("what").textContent = race
+    ? "It’s a hide-and-seek puzzle for iPhone. Up to four of you get the same board at the same moment, and the first to find everyone wins."
+    : "It’s a hide-and-seek puzzle for iPhone. Join whoever sent you this and you hide on each other’s boards.";
+  $("next").textContent = INSTALL
+    ? "New here? Get the game, make yourself, then tap the invite link again."
+    : "The game is being tried out by a few families for now. Ask whoever sent you this for a test invite, then tap the link again.";
+  $("next").hidden = false;
+  $("open").href = `foundyou://${race ? "race" : "join"}/${code}`;
+  $("do").hidden = false;
+  $("code").textContent = code;
+  $("typed").firstChild.textContent = race ? "Or open Race in the game and type " : "Or open Your circle in the game and type ";
+  $("typed").hidden = false;
+}
+</script>
+</body>
+</html>

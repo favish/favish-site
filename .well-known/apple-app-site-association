@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["VH4UF92S3Y.com.favish.foundyou"],
+        "components": [
+          { "/": "/foundyou/privacy*", "exclude": true, "comment": "The privacy policy is a page to read, not an invite." },
+          { "/": "/foundyou/race/????", "comment": "An invite into a race." },
+          { "/": "/foundyou/????", "comment": "An invite into someone's circle." }
+        ]
+      }
+    ]
+  }
+}
