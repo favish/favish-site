@@ -74,12 +74,13 @@
 // Where the game can be installed from. Empty until there is a public TestFlight (or App Store) link: with nothing here,
 // no button is shown for it. This is the one place to put it.
 const INSTALL = "";
-// /foundyou/ABCD joins someone's circle, /foundyou/race/ABCD joins a race. Anything else is just the page about the game.
+// /foundyou/ABCD joins someone's circle, /foundyou/race/ABCD joins a race, /foundyou/board/8-12345-1 is one board to try. Anything else is just the page about the game.
 const found = location.pathname.match(/\/foundyou\/(race\/)?([A-Za-z2-9]{4})\/?$/);
+const board = location.pathname.match(/\/foundyou\/board\/(\d+-\d+-\d+)\/?$/);
 const $ = (id) => document.getElementById(id);
 
 if (INSTALL) { $("get").href = INSTALL; $("get").hidden = false; $("do").hidden = false; }
-else if (!found) { $("next").textContent = "It’s being tried out by a few families for now."; $("next").hidden = false; }
+else if (!found && !board) { $("next").textContent = "It’s being tried out by a few families for now."; $("next").hidden = false; }
 
 if (found) {
   // The page never says who sent the invite: codes are short, and nobody should be able to read names off them.
@@ -99,6 +100,19 @@ if (found) {
   $("code").textContent = code;
   $("typed").firstChild.textContent = race ? "Or open Race in the game and type " : "Or open Your circle in the game and type ";
   $("typed").hidden = false;
+}
+
+if (board) {
+  // As with invites, nothing here says who shared it.
+  $("says").textContent = "A friend wants you to try this board";
+  document.title = "A board to try · Found You";
+  $("what").textContent = "Found You is a hide-and-seek puzzle for iPhone. People hide on the board, one in every row, column and color, and you work out where each of them is.";
+  $("next").textContent = INSTALL
+    ? "New here? Get the game, make yourself, then tap the link again."
+    : "The game is being tried out by a few families for now. Ask whoever sent you this for a test invite, then tap the link again.";
+  $("next").hidden = false;
+  $("open").href = `foundyou://board/${board[1]}`;
+  $("do").hidden = false;
 }
 </script>
 </body>

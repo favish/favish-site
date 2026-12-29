@@ -5,11 +5,17 @@ publish = "_site"
 [build.environment]
 RUBY_VERSION = "3.4.5"
 
-# Found You invites: www.favish.com/foundyou/AB12 joins someone's circle, /foundyou/race/AB12 a race. With the game
+# Found You invites: www.favish.com/foundyou/AB12 joins someone's circle, /foundyou/race/AB12 a race,
+# and /foundyou/board/8-12345-1 opens one particular board (size, seed, maker). With the game
 # installed the phone opens it instead (see .well-known/apple-app-site-association); otherwise this page explains.
 # Pages that exist, like /foundyou/privacy, are served before these are tried.
 [[redirects]]
   from = "/foundyou/race/:code"
+  to = "/foundyou/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/foundyou/board/:board"
   to = "/foundyou/index.html"
   status = 200
 
