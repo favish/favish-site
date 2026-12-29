@@ -68,6 +68,9 @@
       <tr><td>Which notifications you want, the name of your phone’s time zone, such as America/Chicago, and the date we last reminded you</td><td data-label="Why">To send only what you want, at a sensible hour, and remind you once a day at most. We don’t use your location</td><td data-label="Who can see it">Not shown to other players</td></tr>
       <tr><td>Scrambled copies of the phone numbers and email addresses in your contacts, only if you say yes when the app asks, and which version of the question you said yes to</td><td data-label="Why">To count how many players know someone who doesn’t play yet, and to tell you when someone in your contacts joins</td><td data-label="Who can see it">Players with the same contact can see how many others know them, once it’s two or more. Never who</td></tr>
       <tr><td>Whether we’ve told people that you joined, who was told, who you were told about, and when</td><td data-label="Why">So nobody is told twice, and you’re only announced once</td><td data-label="Who can see it">Not shown to other players</td></tr>
+      <tr><td>Who you block, and when</td><td data-label="Why">To keep you apart in the game</td><td data-label="Who can see it">Only you see your list. We don’t tell the person you blocked</td></tr>
+      <tr><td>Reports about a player: who was reported and by whom, whether it was their name, face or sounds, a copy of their name and cartoon at that moment, where their recordings are stored, when it was sent, and what we decided and when</td><td data-label="Why">So we can look into it and act on it</td><td data-label="Who can see it">Only the people who run Found You. The screen they use doesn’t show who sent it. We don’t tell the person reported</td></tr>
+      <tr><td>If we put you out of the game, a scrambled copy of your Apple sign-in ID, and the date</td><td data-label="Why">So you can’t come back with a new account</td><td data-label="Who can see it">Not shown to other players</td></tr>
       <tr><td>When you last asked for a drawing, tried a code, searched for a number or checked your contacts</td><td data-label="Why">To limit how often each can be done in a day</td><td data-label="Who can see it">Not shown to other players</td></tr>
       <tr><td>The version of the app you last used, and when you opened it. Deleted with your account</td><td data-label="Why">So people on different versions can play together, and to know when a version is no longer in use</td><td data-label="Who can see it">Not shown to other players. If a race needs a newer version than yours, the app asks you to update</td></tr>
       <tr><td>Feedback you send: what you write, up to two screenshots, when you sent it and when we answered, your version of the app and iOS, and your iPhone model. If your account has no email address, also one you can type in for a reply</td><td data-label="Why">To improve the game, fix problems and write back to you</td><td data-label="Who can see it">Only the people who run Found You</td></tr>
@@ -100,12 +103,18 @@
   <p>If a player has you in their contacts and said yes to the count, we may hold a scrambled copy of your phone number or email address. We don’t have your name, and we don’t keep the number or address itself. Players who have you in their contacts can see how many others do, once it’s two or more, but not who. If you join one day and let friends find you by that number or address, those players may be told. We don’t contact you or use it for anything else.</p>
   <p>To have it removed, write to <a href="mailto:dev@favish.com">dev@favish.com</a> with the number or address. We’ll delete every copy of it and stop it being added again. To do that, we keep a scrambled copy of what you give us, and the date, on a list of people to leave out, and check that list whenever contacts are saved.</p>
 
+  <h2>Reporting and blocking</h2>
+  <p>You can report or block anyone from their page in the game. The <a href="/foundyou/rules">house rules</a> say what isn’t allowed.</p>
+  <p>Once you block someone, neither of you sees the other’s name, face or results, or hears the other’s noises. If you’re already in a race with other people, you both stay in it and show to each other as “Someone”.</p>
+  <p>If someone’s noises are reported, the people who run Found You can listen to them until the report is dealt with, and we keep the recordings until then even if the player replaces them. After two different people report them, no other player can hear them while we look into it.</p>
+  <p>We check names against a list of words on our own server. We don’t keep anything from that check.</p>
+
   <h2>Who else handles your data</h2>
   <ul>
     <li><strong>Supabase</strong> hosts our database, photos and recordings in the United States.</li>
     <li><strong>Anthropic</strong> receives photos to draw cartoons, as described above.</li>
     <li><strong>Netlify</strong> hosts the web page an invite or shared board link opens for people without the game. Like any web host, it receives the visitor’s internet address and the link they opened. If the link names its sender, it asks our server for the name and time to show.</li>
-    <li><strong>Apple</strong> handles sign-in and delivers notifications, including the names and times in them.</li>
+    <li><strong>Apple</strong> handles sign-in and delivers notifications, including the names and times in them. A report also sends a notification to the people who run Found You, with the reported player’s name and what it was about.</li>
   </ul>
   <p>We share only what each one needs to do that job, and only with companies whose terms commit them to protect it as well as this policy does. The people at Favish who run Found You can also reach the data on our servers.</p>
 
@@ -128,7 +137,9 @@
 
   <h2>Keeping and deleting</h2>
   <p>We keep your data until you delete it or your account. Live races are cleared after a day, when someone next starts one, though your result stays. Races in your own time are cleared two weeks after they end, when someone next starts one. If you decline one, you’re removed from it and we don’t keep that you declined. The times we keep to set daily limits are cleared after two days, when someone next does the same thing.</p>
+  <p>A block lasts until you undo it, or either of you deletes your account. A report is deleted 90 days after we’ve dealt with it, or sooner if the person reported deletes their account. If the person who sent it deletes theirs, the report stays but no longer says who sent it.</p>
   <p>To delete your account, tap your face on the home screen, then the gear if there is one, and choose Delete account. In older versions, open the “…” menu on the home screen and choose Delete my account. This removes your sign-in, name, cartoon, every photo and recording, friends, pins, requests, results, how each board went, boards you gave up on, last online time and what you were doing then, email address, scrambled number and email, scrambled copies from your contacts, the tags for your links, the record of who was told that you joined, notification address and choices, and time zone from our servers. It can’t be undone. If anything can’t be deleted, the app tells you and keeps the account so you can try again.</p>
+  <p>One thing stays after an account is deleted: if we put you out of the game, we keep the scrambled copy of your Apple sign-in ID and the date, with no end date.</p>
   <p>When you replace a photo or recording, the old one is usually deleted right away. If it isn’t, it goes when you next save a photo or recording, or when you delete your account.</p>
   <ul>
     <li>The phones of friends and people you’ve raced may hold a copy of your noises until the phone clears it.</li>
