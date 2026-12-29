@@ -1,6 +1,6 @@
 // Says who sent a Found You link, on the page and in the preview Messages shows, which doesn't run the page's script.
-// /foundyou/board/8-12345-1?from=TAG and /foundyou/AB23?from=TAG. The tag is twelve random letters and digits, the
-// player's own; names are never looked up by the short codes, which could be guessed. Without a tag, or when the lookup
+// /foundyou/board/8-12345-1?from=TAG and /foundyou/AB23?from=TAG. The tag is twelve random letters and digits, made
+// for that one link; the lookup answers only when tag and board or code belong together. Names are never looked up by the short codes, which could be guessed. Without a tag, or when the lookup
 // says no, is slow or fails, the page goes out as it is. Never log the tag.
 const LOOKUP = "https://saamdfynrwupcfjyqrbd.supabase.co/rest/v1/rpc/sender";
 // The publishable key, which every copy of the app carries too. It is not a secret.
@@ -34,7 +34,7 @@ export default async (request, context) => {
   try {
     const answer = await fetch(LOOKUP, {
       method: "POST", signal: AbortSignal.timeout(PATIENCE), headers: { apikey: KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(it.kind === "board" ? { tag: it.tag, board: it.is } : { tag: it.tag }),
+      body: JSON.stringify(it.kind === "board" ? { tag: it.tag, board: it.is } : { tag: it.tag, code: it.is }),
     });
     if (answer.ok) says = line(it, await answer.json());
   } catch { /* the page as it is */ }
