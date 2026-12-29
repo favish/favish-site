@@ -32,6 +32,9 @@ plugins:
 include:
   - .well-known
 
+# Code that runs on Netlify, not part of the site itself. (Naming any here replaces the usual list, so that is repeated.)
+exclude: [netlify, Gemfile, Gemfile.lock, node_modules, vendor]
+
 collections:
   case_studies:
     permalink: /case-studies/:path/
