@@ -7,6 +7,7 @@
 <meta name="description" content="A hide-and-seek puzzle for iPhone. The people you know hide on the board, and you work out where.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#B9DBDD">
+<!-- sender -->
 <style>
   /* The game's paper: its sky, its ink, the red it keeps for what matters. */
   :root { --top: #B9DBDD; --bottom: #FBE3CF; --ink: #3B2F52; --accent: #B8402E; --slip: #FFF6E8; }
@@ -78,15 +79,18 @@ const INSTALL = "";
 const found = location.pathname.match(/\/foundyou\/(race\/)?([A-Za-z2-9]{4})\/?$/);
 const board = location.pathname.match(/\/foundyou\/board\/(\d+-\d+-\d+)\/?$/);
 const $ = (id) => document.getElementById(id);
+// A link shared with a tag names its sender: netlify/edge-functions/foundyou.js looks them up and leaves the line here.
+const sender = document.querySelector('meta[name="says"]')?.content;
+const from = new URLSearchParams(location.search).get("from"), tag = /^[A-Za-z0-9]{12}$/.test(from ?? "") ? `?from=${from}` : "";
 
 if (INSTALL) { $("get").href = INSTALL; $("get").hidden = false; $("do").hidden = false; }
 else if (!found && !board) { $("next").textContent = "It’s being tried out by a few families for now."; $("next").hidden = false; }
 
 if (found) {
-  // The page never says who sent the invite: codes are short, and nobody should be able to read names off them.
-  // The message it arrived in came from someone they know.
+  // Without a tag the page never says who sent the invite: codes are short, and nobody should be able to read
+  // names off them. The message it arrived in came from someone they know.
   const race = Boolean(found[1]), code = found[2].toUpperCase();
-  $("says").textContent = race ? "You’ve been asked to a race in Found You" : "You’ve been invited to play Found You";
+  $("says").textContent = race ? "You’ve been asked to a race in Found You" : sender ?? "You’ve been invited to play Found You";
   document.title = race ? "A race · Found You" : "An invite · Found You";
   $("what").textContent = race
     ? "It’s a hide-and-seek puzzle for iPhone. Up to four of you get the same board at the same moment, and the first to find everyone wins."
@@ -95,7 +99,7 @@ if (found) {
     ? "New here? Get the game, make yourself, then tap the invite link again."
     : "The game is being tried out by a few families for now. Ask whoever sent you this for a test invite, then tap the link again.";
   $("next").hidden = false;
-  $("open").href = `foundyou://${race ? "race" : "join"}/${code}`;
+  $("open").href = `foundyou://${race ? "race" : "join"}/${code}${race ? "" : tag}`;
   $("do").hidden = false;
   $("code").textContent = code;
   $("typed").firstChild.textContent = race ? "Or open Race in the game and type " : "Or open Your circle in the game and type ";
@@ -103,15 +107,15 @@ if (found) {
 }
 
 if (board) {
-  // As with invites, nothing here says who shared it.
-  $("says").textContent = "A friend wants you to try this board";
+  // As with invites, only a link with a tag says who shared it.
+  $("says").textContent = sender ?? "A friend wants you to try this board";
   document.title = "A board to try · Found You";
   $("what").textContent = "Found You is a hide-and-seek puzzle for iPhone. People hide on the board, one in every row, column and color, and you work out where each of them is.";
   $("next").textContent = INSTALL
     ? "New here? Get the game, make yourself, then tap the link again."
     : "The game is being tried out by a few families for now. Ask whoever sent you this for a test invite, then tap the link again.";
   $("next").hidden = false;
-  $("open").href = `foundyou://board/${board[1]}`;
+  $("open").href = `foundyou://board/${board[1]}${tag}`;
   $("do").hidden = false;
 }
 </script>
