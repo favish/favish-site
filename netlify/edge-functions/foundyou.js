@@ -50,4 +50,4 @@ export default async (request, context) => {
 <meta property="og:description" content="A hide-and-seek puzzle for iPhone.">`), { status: 200, headers });
 };
 
-export const config = { path: "/foundyou/*", excludedPath: "/foundyou/privacy*", onError: "bypass" };
+export const config = { path: "/foundyou/*", excludedPath: ["/foundyou/privacy*", "/foundyou/rules*"], onError: "bypass" };
