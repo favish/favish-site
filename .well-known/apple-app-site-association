@@ -6,6 +6,7 @@
         "components": [
           { "/": "/foundyou/privacy*", "exclude": true, "comment": "The privacy policy is a page to read, not an invite." },
           { "/": "/foundyou/rules*", "exclude": true, "comment": "The house rules are a page to read too." },
+          { "/": "/foundyou/support*", "exclude": true, "comment": "So is the help page." },
           { "/": "/foundyou/race/????", "comment": "An invite into a race." },
           { "/": "/foundyou/board/*", "comment": "One particular board, shared by a friend." },
           { "/": "/foundyou/????", "comment": "An invite into someone's circle." }
