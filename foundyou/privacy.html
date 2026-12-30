@@ -62,6 +62,7 @@
       <tr><td>Boards you give up on</td><td data-label="Why">So you aren’t given them again, on any phone</td><td data-label="Who can see it">Not shown to other players</td></tr>
       <tr><td>Your races: who is in them, when you play, your time, wrong guesses and peeks, and whether you finish or give up</td><td data-label="Why">To race other people, live or in your own time</td><td data-label="Who can see it">The people in that race. When you race in your own time, they see your time, wrong guesses and peeks only once they finish or give up, or the race ends</td></tr>
       <tr><td>While you wait for a race to start, the last moment your phone checked on it. We keep only the latest, and it’s deleted with the race</td><td data-label="Why">So the race can start without someone who has left</td><td data-label="Who can see it">The people waiting with you see “Away” beside your name after 20 seconds, even if you hide when you’re online. They don’t see the time</td></tr>
+      <tr><td>A wave, if you send one while you wait for a race to start. It’s passed on right away and we don’t keep it</td><td data-label="Why">So you can say hi</td><td data-label="Who can see it">The people waiting with you, at that moment</td></tr>
       <tr><td>The names and cartoons of people you add to your own boards</td><td data-label="Why">So they can hide there</td><td data-label="Who can see it">Not shown to other players</td></tr>
       <tr><td>Scrambled copies of your mobile number and Apple sign-in email, if you let friends find you by them, when you turned that on, and which version of the question you said yes to</td><td data-label="Why">So people who have your number or email can find you</td><td data-label="Who can see it">Not shown to other players. We don’t keep the number itself</td></tr>
       <tr><td>An address for sending notifications to your phone, if you allow them</td><td data-label="Why">To tell you about races and friend requests, and to remind you of today’s board</td><td data-label="Who can see it">Not shown to other players</td></tr>
@@ -132,7 +133,7 @@
 
   <h2>Who else handles your data</h2>
   <ul>
-    <li><strong>Supabase</strong> hosts our database, photos and recordings in the United States.</li>
+    <li><strong>Supabase</strong> hosts our database, photos and recordings in the United States. It also passes on waves between people waiting for a race, without storing them.</li>
     <li><strong>Anthropic</strong> receives photos to draw cartoons, as described above.</li>
     <li><strong>Netlify</strong> hosts the web page an invite or shared board link opens for people without the game. Like any web host, it receives the visitor’s internet address and the link they opened. If the link names its sender, it asks our server for the name and time to show.</li>
     <li><strong>Apple</strong> handles sign-in and delivers notifications, including the names and times in them. A report also sends a notification to the people who run Found You, with the reported player’s name and what it was about.</li>
