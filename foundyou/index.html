@@ -74,7 +74,7 @@
     <a class="slip" id="open">Open the game</a>
   </div>
 
-  <p id="typed" class="soft" hidden>Or open Your circle in the game and type <span class="code" id="code"></span></p>
+  <p id="typed" class="soft" hidden>Or open Friends in the game, tap Add someone and type <span class="code" id="code"></span></p>
 
   <footer><a href="/foundyou/privacy">Privacy</a> · Made by <a href="/">Favish</a></footer>
 </main>
@@ -109,8 +109,7 @@ if (found) {
   $("open").href = `foundyou://${race ? "race" : "join"}/${code}${race ? "" : tag}`;
   $("do").hidden = false;
   $("code").textContent = code;
-  $("typed").firstChild.textContent = race ? "Or open Race in the game and type " : "Or open Your circle in the game and type ";
-  $("typed").hidden = false;
+  $("typed").hidden = race;   // the game has nowhere to type a race's code: its link is the way in
 }
 
 if (board) {

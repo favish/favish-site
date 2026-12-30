@@ -23,7 +23,7 @@ export function line(link, answer) {
   const name = typeof answer?.name === "string" ? answer.name.replace(/[\p{C}\s]+/gu, " ").trim() : "";
   if (!name || [...name].length > 24) return null;
   if (link.kind === "invite") return `${name} invited you to play`;
-  return Number.isInteger(answer.total) && answer.total > 0 && answer.total < 360000 ? `${name} solved this in ${clock(answer.total)}. Beat it?` : null;
+  return Number.isInteger(answer.total) && answer.total > 0 && answer.total < 360000 ? `${name} found everyone in ${clock(answer.total)}. Beat it?` : null;
 }
 
 export default async (request, context) => {
